@@ -76,13 +76,27 @@ service cloud.firestore {
         && request.resource.data.uid == userId
         && request.resource.data.role == 'pelanggan'
         && request.resource.data.keys().hasOnly([
-            'uid', 'nama', 'email', 'role', 'createdAt'
+            'uid', 'nama', 'email', 'role', 'telepon', 'alamat', 'createdAt'
           ]);
 
+      // Pemilik boleh melengkapi data kontaknya sendiri, tetapi TIDAK boleh
+      // mengubah uid, email, atau role (role hanya bisa diubah admin).
+      function profilMilikSendiriValid() {
+        return milikSendiri(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.nama is string
+          && request.resource.data.nama.size() > 0
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['nama', 'telepon', 'alamat', 'updatedAt']);
+      }
+
       // Admin boleh mengubah peran, tetapi tidak boleh mengganti uid.
-      allow update: if isAdmin()
+      allow update: if (isAdmin()
         && request.resource.data.uid == resource.data.uid
-        && request.resource.data.role in ['admin', 'pelanggan'];
+        && request.resource.data.role in ['admin', 'pelanggan'])
+        || profilMilikSendiriValid();
 
       // Admin tidak boleh menghapus dokumennya sendiri (menjaga isAdmin()).
       allow delete: if isAdmin() && userId != request.auth.uid;

@@ -125,6 +125,14 @@ class AkunScreen extends StatelessWidget {
 
           // Menu items
           _buildMenuItem(
+            icon: Icons.manage_accounts_outlined,
+            title: 'Ubah Profil',
+            subtitle: user.telepon.isEmpty
+                ? 'Nama, telepon, dan alamat penerima'
+                : '${user.telepon} • ${user.alamat.isEmpty ? 'alamat belum diisi' : 'alamat tersimpan'}',
+            onTap: () => context.push('/ubah-profil', extra: user),
+          ),
+          _buildMenuItem(
             icon: Icons.face_retouching_natural,
             title: 'Profil Kulit',
             subtitle: skinProfile.profile.isEmpty

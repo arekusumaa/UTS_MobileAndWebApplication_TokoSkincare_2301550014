@@ -3,12 +3,16 @@ class AppUser {
   final String nama;
   final String email;
   final String role;
+  final String telepon;
+  final String alamat;
 
   const AppUser({
     required this.id,
     required this.nama,
     required this.email,
     required this.role,
+    this.telepon = '',
+    this.alamat = '',
   });
 
   bool get isAdmin => role == 'admin';
@@ -20,6 +24,8 @@ class AppUser {
       nama: map['nama'] as String,
       email: map['email'] as String,
       role: map['role'] as String,
+      telepon: map['telepon'] as String? ?? '',
+      alamat: map['alamat'] as String? ?? '',
     );
   }
 
@@ -29,6 +35,24 @@ class AppUser {
       'nama': nama,
       'email': email,
       'role': role,
+      'telepon': telepon,
+      'alamat': alamat,
     };
+  }
+
+  AppUser copyWith({
+    String? nama,
+    String? telepon,
+    String? alamat,
+    String? role,
+  }) {
+    return AppUser(
+      id: id,
+      nama: nama ?? this.nama,
+      email: email,
+      role: role ?? this.role,
+      telepon: telepon ?? this.telepon,
+      alamat: alamat ?? this.alamat,
+    );
   }
 }

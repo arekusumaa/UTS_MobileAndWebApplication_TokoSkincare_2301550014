@@ -38,7 +38,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   void initState() {
     super.initState();
     final auth = context.read<AuthProvider>();
-    _namaController.text = auth.currentUser?.nama ?? '';
+    final profil = auth.currentUser;
+    _namaController.text = profil?.nama ?? '';
+    _teleponController.text = profil?.telepon ?? '';
+    _alamatController.text = profil?.alamat ?? '';
   }
 
   @override
@@ -134,7 +137,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.shopping_cart_outlined, size: 64, color: AppColors.textTertiary),
+              const Icon(Icons.shopping_cart_outlined,
+                  size: 64, color: AppColors.textTertiary),
               const SizedBox(height: 16),
               const Text('Keranjang kosong', style: AppTextStyles.subjudul),
               const SizedBox(height: 16),
@@ -198,7 +202,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               groupValue: _payment,
               onChanged: (v) => setState(() => _payment = v!),
               title: Text(_paymentLabel(method)),
-              subtitle: Text(_paymentDesc(method), style: AppTextStyles.caption),
+              subtitle:
+                  Text(_paymentDesc(method), style: AppTextStyles.caption),
               activeColor: AppColors.primary,
               contentPadding: EdgeInsets.zero,
               dense: true,

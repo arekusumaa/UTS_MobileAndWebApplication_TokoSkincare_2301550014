@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -33,8 +34,8 @@ class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
     super.didChangeDependencies();
     // Dibuat sekali: kalau dibuat di build(), StreamBuilder berlangganan
     // ulang setiap rebuild dan sempat menampilkan loading berkedip.
-    _streamPesanan ??= (widget.layanan ?? context.read<LayananToko>())
-        .streamPesananSaya();
+    _streamPesanan ??=
+        (widget.layanan ?? context.read<LayananToko>()).streamPesananSaya();
   }
 
   Color _statusColor(OrderStatus status) {
@@ -131,7 +132,8 @@ class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
                                   ),
                                   Text(
                                     'Rp ${item.subtotal.toString().replaceAllMapped(
-                                          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+                                          RegExp(
+                                              r'(\d{1,3})(?=(\d{3})+(?!\d))'),
                                           (m) => '${m[1]}.',
                                         )}',
                                     style: AppTextStyles.keterangan,
@@ -139,6 +141,16 @@ class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
                                 ],
                               ),
                             )),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.tonalIcon(
+                            onPressed: () => context.go('/riwayat/${order.id}'),
+                            icon:
+                                const Icon(Icons.visibility_outlined, size: 16),
+                            label: const Text('Lihat Detail & Status'),
+                          ),
+                        ),
                       ],
                     ),
                   ),

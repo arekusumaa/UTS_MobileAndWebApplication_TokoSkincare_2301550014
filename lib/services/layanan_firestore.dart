@@ -47,6 +47,14 @@ abstract class LayananToko {
 
   /// Menulis satu dokumen baru ke collection `orders` (operasi Create).
   Future<void> tambahPesanan(Order order);
+
+  /// Menyimpan nama, telepon, dan alamat pengguna ke `users/{uid}`.
+  /// Role dan email sengaja tidak dikirim agar tidak bisa diubah klien.
+  Future<void> simpanProfil({
+    required String nama,
+    required String telepon,
+    required String alamat,
+  });
 }
 
 /// Tanda identik untuk mendeteksi pesanan ganda: pasangan `id:jumlah`
@@ -140,7 +148,8 @@ class LayananFirestore implements LayananToko {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return 'Sesi berakhir. Silakan masuk kembali.';
     final tandaBaru = tandaKeranjang(items);
-    final qs = await _db.collection('orders').where('uid', isEqualTo: uid).get();
+    final qs =
+        await _db.collection('orders').where('uid', isEqualTo: uid).get();
     for (final d in qs.docs) {
       final data = d.data();
       if (data['status'] != 'menunggu') continue;
@@ -159,6 +168,22 @@ class LayananFirestore implements LayananToko {
     await _db.collection('orders').doc(order.id).set(<String, dynamic>{
       ...orderToFirestore(order, uid),
       'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> simpanProfil({
+    required String nama,
+    required String telepon,
+    required String alamat,
+  }) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw StateError('Pengguna belum masuk.');
+    await _db.collection('users').doc(uid).update(<String, dynamic>{
+      'nama': nama.trim(),
+      'telepon': telepon.trim(),
+      'alamat': alamat.trim(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 }
@@ -180,7 +205,7 @@ class LayananMemori implements LayananToko {
 
   final List<Product> _produk;
   final List<Order> _pesanan;
-  final AppUser? _profil;
+  AppUser? _profil;
 
   /// Jeda sebelum data pertama dikirim. Widget test memakai ini untuk menguji
   /// keadaan `ConnectionState.waiting` pada StreamBuilder.
@@ -191,6 +216,8 @@ class LayananMemori implements LayananToko {
 
   final StreamController<List<Order>> _perubahanPesanan =
       StreamController<List<Order>>.broadcast();
+  final StreamController<AppUser?> _perubahanProfil =
+      StreamController<AppUser?>.broadcast();
 
   Stream<T> _aliran<T>(T nilai) async* {
     await Future<void>.delayed(tunda);
@@ -216,7 +243,11 @@ class LayananMemori implements LayananToko {
   }
 
   @override
-  Stream<AppUser?> streamProfilSaya() => _aliran<AppUser?>(_profil);
+  Stream<AppUser?> streamProfilSaya() async* {
+    await Future<void>.delayed(tunda);
+    yield _profil;
+    yield* _perubahanProfil.stream;
+  }
 
   @override
   Future<String?> cekAturanPesanan(List<CartItem> items) async {
@@ -254,5 +285,21 @@ class LayananMemori implements LayananToko {
     if (!_perubahanPesanan.isClosed) {
       _perubahanPesanan.add(List.unmodifiable(_pesanan));
     }
+  }
+
+  @override
+  Future<void> simpanProfil({
+    required String nama,
+    required String telepon,
+    required String alamat,
+  }) async {
+    final lama = _profil;
+    if (lama == null) return;
+    _profil = lama.copyWith(
+      nama: nama.trim(),
+      telepon: telepon.trim(),
+      alamat: alamat.trim(),
+    );
+    if (!_perubahanProfil.isClosed) _perubahanProfil.add(_profil);
   }
 }

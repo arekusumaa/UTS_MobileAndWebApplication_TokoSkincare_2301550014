@@ -85,6 +85,8 @@ Map<String, dynamic> userToFirestore(AppUser u) => <String, dynamic>{
       'nama': u.nama,
       'email': u.email,
       'role': u.role,
+      'telepon': u.telepon,
+      'alamat': u.alamat,
     };
 
 AppUser userFromFirestore(String uid, Map<String, dynamic> d) => AppUser(
@@ -93,6 +95,8 @@ AppUser userFromFirestore(String uid, Map<String, dynamic> d) => AppUser(
       email: _str(d['email']),
       // Role SELALU berasal dari dokumen Firestore, bukan dari klien.
       role: _str(d['role'], 'pelanggan'),
+      telepon: _str(d['telepon']),
+      alamat: _str(d['alamat']),
     );
 
 // ---------------------------------------------------------------------------

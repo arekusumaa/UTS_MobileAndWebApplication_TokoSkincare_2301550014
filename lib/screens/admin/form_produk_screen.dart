@@ -7,6 +7,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/product_provider.dart';
 import '../../data/models/product.dart';
+import '../../widgets/common/admin_guard.dart';
 
 class FormProdukScreen extends StatefulWidget {
   final Product? product;
@@ -108,7 +109,10 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AdminGuard(child: _buildHalaman(context));
+
+  Widget _buildHalaman(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.product != null ? 'Edit Produk' : 'Tambah Produk'),
@@ -135,14 +139,17 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
               TextFormField(
                 controller: _namaController,
                 decoration: const InputDecoration(labelText: 'Nama Produk'),
-                validator: (v) => Validators.required(v, fieldName: 'Nama Produk'),
+                validator: (v) =>
+                    Validators.required(v, fieldName: 'Nama Produk'),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _kategori,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Kategori'),
-                items: kategoriProduk.map((k) => DropdownMenuItem(value: k, child: Text(k))).toList(),
+                items: kategoriProduk
+                    .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                    .toList(),
                 onChanged: (v) => setState(() => _kategori = v!),
               ),
               const SizedBox(height: 12),
@@ -153,8 +160,10 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
                       controller: _hargaController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(labelText: 'Harga (Rp)'),
-                      validator: (v) => Validators.positiveNumeric(v, fieldName: 'Harga'),
+                      decoration:
+                          const InputDecoration(labelText: 'Harga (Rp)'),
+                      validator: (v) =>
+                          Validators.positiveNumeric(v, fieldName: 'Harga'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -164,7 +173,8 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: const InputDecoration(labelText: 'Stok'),
-                      validator: (v) => Validators.positiveNumeric(v, fieldName: 'Stok'),
+                      validator: (v) =>
+                          Validators.positiveNumeric(v, fieldName: 'Stok'),
                     ),
                   ),
                 ],
@@ -189,7 +199,8 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: _addKandungan,
-                    icon: const Icon(Icons.add_circle, color: AppColors.primary),
+                    icon:
+                        const Icon(Icons.add_circle, color: AppColors.primary),
                   ),
                 ],
               ),
@@ -237,7 +248,8 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
               DropdownButtonFormField<int>(
                 value: _paoBulan,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'PAO (Masa Pakai Setelah Dibuka)'),
+                decoration: const InputDecoration(
+                    labelText: 'PAO (Masa Pakai Setelah Dibuka)'),
                 items: const [
                   DropdownMenuItem(value: 6, child: Text('6 Bulan')),
                   DropdownMenuItem(value: 12, child: Text('12 Bulan')),
@@ -257,7 +269,8 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
                 controller: _caraPakaiController,
                 maxLines: 2,
                 decoration: const InputDecoration(labelText: 'Cara Pakai'),
-                validator: (v) => Validators.required(v, fieldName: 'Cara Pakai'),
+                validator: (v) =>
+                    Validators.required(v, fieldName: 'Cara Pakai'),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -265,7 +278,9 @@ class _FormProdukScreenState extends State<FormProdukScreen> {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: _save,
-                  child: Text(widget.product != null ? 'Simpan Perubahan' : 'Tambah Produk'),
+                  child: Text(widget.product != null
+                      ? 'Simpan Perubahan'
+                      : 'Tambah Produk'),
                 ),
               ),
             ],

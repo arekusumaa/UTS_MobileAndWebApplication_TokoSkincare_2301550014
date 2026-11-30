@@ -11,6 +11,11 @@ class CartItem {
 
   int get subtotal => product.harga * quantity;
 
+  String get subtotalFormatted => 'Rp ${subtotal.toString().replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]}.',
+      )}';
+
   CartItem copyWith({Product? product, int? quantity}) {
     return CartItem(
       product: product ?? this.product,

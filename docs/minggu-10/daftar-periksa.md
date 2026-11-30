@@ -50,15 +50,20 @@
 | 36 | ≥2 commit baru | Lihat `git log` branch `minggu-10-firestore` | ✅ |
 | 37 | Screenshot alur aplikasi | `bukti/01…18-*.png` (16 screenshot) | ✅ |
 | 38 | Bukti isi collection | `bukti/19-isi-collection.png` (dari REST API, diberi catatan kejujuran) | ✅ |
-| 39 | `flutter analyze` | **0 error, 0 warning** (49 info) | ✅ |
-| 40 | `flutter test` | **59/59 lulus** | ✅ |
+| 39 | `flutter analyze` | **0 error, 0 warning** (47 info) | ✅ |
+| 40 | `flutter test` | **63/63 lulus** | ✅ |
 | 41 | `flutter build web --release` | Berhasil | ✅ |
-| 42 | Uji Rules / integrasi migrasi / integrasi modul | **13/13 · 8/8 · 10/10 SESUI**, 0 console error | ✅ |
-| 43 | Skrip pendukung | `promote_admin.py`, `uji_rules.py`, `verifikasi_data.py`, `uji-firestore-m10.js`, `uji-modul-m10.js`, `uji-role-admin.js`, `uji-crud-produk.js`, `buat-bukti-data.js` | ✅ |
+| 42 | Uji Rules / integrasi migrasi / integrasi modul | **15/15 · 8/8 · 10/10 SESUI**, 0 console error | ✅ |
+| 43 | Skrip pendukung | `promote_admin.py`, `uji_rules.py`, `verifikasi_data.py`, `uji-firestore-m10.js`, `uji-modul-m10.js`, `uji-role-admin.js`, `uji-crud-produk.js`, `uji-fitur-lengkap.js`, `buat-bukti-data.js` | ✅ |
 | 44 | Dokumentasi `docs/minggu-10/` | 9 berkas Markdown + JSON hasil uji + bukti | ✅ |
 | 45 | Role admin tampil benar | Badge **Admin** + menu Dashboard Admin (`bukti/22-role-admin-tampil.png`) | ✅ |
 | 46 | CRUD produk admin | Panel **Katalog Produk** (statistik, pencarian, filter, urutan, Refresh) + tombol **+ Tambah Produk Baru**, **Edit**/**Hapus** per baris; `uji-crud-produk.js` **5/5 SESUI** | ✅ |
 | 47 | Pintasan CRUD di Beranda & Akun | Panel **Alat Administrasi** (Tambah/Edit/Hapus Produk), tombol AppBar **Kelola Produk**, menu admin di sidebar/bottom nav dan halaman Akun; hanya untuk admin | ✅ |
+| 48 | Gerbang akses admin | Pelanggan yang membuka `/admin/produk` langsung melihat "Akses Ditolak" (`uji-fitur-lengkap.js` 5/5 SESUI) | ✅ |
+| 49 | Detail pesanan pelanggan | Rute `/riwayat/:id` dari stream milik sendiri + status tracker realtime (`bukti/25-detail-pesanan-pelanggan.png`) | ✅ |
+| 50 | Ubah profil pelanggan | Nama/telepon/alamat tersimpan di `users/{uid}`; email & role tetap terkunci (Rules kasus 14–15) | ✅ |
+| 51 | Konsol pesanan admin | Statistik, pencarian, filter status, Refresh, ubah status (`bukti/26-konsol-pesanan-admin.png`) | ✅ |
+| 52 | Aplikasi online | Firebase Hosting aktif: https://toko-skincare-fec17.web.app; panduan `hosting.md` | ✅ |
 
 ---
 

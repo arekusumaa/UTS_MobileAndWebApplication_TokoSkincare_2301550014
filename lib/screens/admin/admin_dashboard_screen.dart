@@ -7,18 +7,23 @@ import '../../core/constants/app_constants.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../data/models/order.dart';
+import '../../widgets/common/admin_guard.dart';
 import '../../widgets/common/logout_button.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AdminGuard(child: _buildHalaman(context));
+
+  Widget _buildHalaman(BuildContext context) {
     final productProvider = context.watch<ProductProvider>();
     final orderProvider = context.watch<OrderProvider>();
 
     final totalProduk = productProvider.allProducts.length;
-    final totalStok = productProvider.allProducts.fold(0, (sum, p) => sum + p.stok);
+    final totalStok =
+        productProvider.allProducts.fold(0, (sum, p) => sum + p.stok);
     final pesananMenunggu = orderProvider.orders
         .where((o) => o.status == OrderStatus.menunggu)
         .length;
@@ -111,7 +116,8 @@ class AdminDashboardScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle, color: AppColors.success),
                     SizedBox(width: 8),
-                    Text('Semua stok aman', style: TextStyle(color: AppColors.success)),
+                    Text('Semua stok aman',
+                        style: TextStyle(color: AppColors.success)),
                   ],
                 ),
               )
@@ -122,9 +128,12 @@ class AdminDashboardScreen extends StatelessWidget {
                     return ListTile(
                       title: Text(p.nama, style: const TextStyle(fontSize: 14)),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: p.isStokHabis ? AppColors.errorLight : AppColors.warningLight,
+                          color: p.isStokHabis
+                              ? AppColors.errorLight
+                              : AppColors.warningLight,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -132,7 +141,9 @@ class AdminDashboardScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: p.isStokHabis ? AppColors.error : AppColors.warning,
+                            color: p.isStokHabis
+                                ? AppColors.error
+                                : AppColors.warning,
                           ),
                         ),
                       ),

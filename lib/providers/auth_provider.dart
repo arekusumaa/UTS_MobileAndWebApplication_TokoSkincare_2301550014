@@ -53,7 +53,10 @@ class AuthProvider extends ChangeNotifier {
     final baru = _dariFirebase(user, fallbackNama: _currentUser?.nama);
     if (baru == null) return;
     final lama = _currentUser;
-    if (lama == null || lama.id != baru.id || lama.role != baru.role) {
+    if (lama == null ||
+        lama.id != baru.id ||
+        lama.role != baru.role ||
+        lama.nama != baru.nama) {
       _currentUser = baru;
       _notify();
     }
@@ -147,21 +150,26 @@ class AuthProvider extends ChangeNotifier {
     final email = user.email ?? '';
     final displayName = user.displayName?.trim() ?? '';
     final namaLokal = email.contains('@') ? email.split('@').first : 'Pengguna';
-    final nama = (fallbackNama != null && fallbackNama.isNotEmpty)
-        ? fallbackNama
-        : (displayName.isNotEmpty ? displayName : namaLokal);
 
     // Sumber kebenaran = dokumen `users/{uid}` (Firestore / mock). Fallback
     // email hanya dipakai bila profil belum termuat, supaya admin tidak
     // sempat tampil sebagai pelanggan pada frame pertama setelah login.
     final profil = _userRepository?.getUserById(user.uid);
     final String role = tentukanRole(email, profil?.role);
+    final namaProfil = profil?.nama.trim() ?? '';
+    final nama = (fallbackNama != null && fallbackNama.isNotEmpty)
+        ? fallbackNama
+        : (namaProfil.isNotEmpty
+            ? namaProfil
+            : (displayName.isNotEmpty ? displayName : namaLokal));
 
     return AppUser(
       id: user.uid,
       nama: nama,
       email: email,
       role: role,
+      telepon: profil?.telepon ?? '',
+      alamat: profil?.alamat ?? '',
     );
   }
 

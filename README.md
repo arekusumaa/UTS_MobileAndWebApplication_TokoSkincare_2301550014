@@ -14,6 +14,14 @@ Aplikasi toko skincare dengan pengingat PAO (Period After Opening) dan filter be
 
 SkinCare Store membantu pengguna menemukan produk skincare yang cocok untuk tipe kulitnya. Pengguna dapat mengisi profil kulit (tipe kulit, concern, alergi), menjelajah katalog produk, memesan produk, dan memantau status pesanan. Setiap produk dilengkapi informasi kandungan aktif dan PAO. Tersedia pula dashboard admin untuk mengelola produk dan pesanan.
 
+## Aplikasi Online (Firebase Hosting)
+
+- **URL utama:** https://toko-skincare-fec17.web.app
+- **URL alternatif:** https://toko-skincare-fec17.firebaseapp.com
+- Project Firebase: `toko-skincare-fec17` (Spark), region Firestore `asia-southeast2`
+- Akun demo: `rina@mail.com` (pelanggan) dan `admin@skincare.id` (admin), password `123456`
+- Cara deploy ulang: lihat [`docs/minggu-10/hosting.md`](docs/minggu-10/hosting.md)
+
 ## Teknologi
 
 - Flutter + Dart (dijalankan di Chrome / web)
@@ -143,18 +151,23 @@ Branch `minggu-10-firestore` mengganti `MockDataSource` dengan
 | **Lapisan modul resmi** | `lib/services/layanan_firestore.dart` → `LayananToko` / `LayananFirestore` / `LayananMemori`; `StreamBuilder` + `.snapshots()` di Beranda, Daftar Produk, Riwayat Pesanan |
 | **Create & Read** | Form Profil Kulit → `skin_profiles/{uid}`; Checkout → `orders/{id}` |
 | **CRUD produk admin** | Pintasan langsung: Beranda → panel **Alat Administrasi** (**Tambah / Edit / Hapus Produk**), tombol AppBar **Kelola Produk**, menu sidebar/bottom nav, atau Akun → **Kelola Produk**. Lanjutan: Dashboard Admin → Kelola Produk → panel **Katalog Produk** (statistik + tombol **+ Tambah Produk Baru**), pencarian, filter kategori, urutan, Refresh, serta tombol **Edit**/**Hapus** per baris; semuanya menulis/delete dokumen `products` di Firestore, hanya admin yang diizinkan |
+| **Pelanggan — detail pesanan** | Riwayat → **Lihat Detail & Status** membuka `/riwayat/:id` dari `streamPesananSaya()`; status tracker 4 tahap tampil realtime dan pesanan orang lain tidak bisa dibuka lewat URL |
+| **Pelanggan — profil** | Akun → **Ubah Profil**: nama, telepon, alamat tersimpan di `users/{uid}` dan otomatis mengisi form checkout |
+| **Admin — konsol pesanan** | Dashboard → Kelola Pesanan: statistik, pencarian, filter status, Refresh, dan ubah status (Menunggu → Diproses → Dikirim → Selesai) |
+| **Gerbang admin** | Halaman `/admin/*` hanya untuk admin; pelanggan melihat "Akses Ditolak" meski mengetik URL langsung |
 | **Aturan bisnis** | `cekAturanPesanan()` menolak stok kurang & pesanan identik yang masih `Menunggu` sebelum dokumen ditulis |
-| Keamanan | [`firestore.rules`](firestore.rules): default-deny, wajib login, isolasi per `uid`, validasi bentuk dokumen, `role` hanya bisa diubah admin |
+| Keamanan | [`firestore.rules`](firestore.rules): default-deny, wajib login, isolasi per `uid`, validasi bentuk dokumen, `role` hanya bisa diubah admin; pemilik hanya boleh mengubah nama/telepon/alamat sendiri |
 | Admin | `python scripts/promote_admin.py` menaikkan peran lewat kredensial pemilik project (klien tidak bisa mengangkat diri sendiri) |
 | Seed | Login admin pertama mengisi 10 produk contoh bila `products` kosong |
 | Mode simulasi | `--dart-define=PAKAI_MOCK=true` tetap tersedia untuk UTS |
 | **Tampilan** | Tema global diperbarui: AppBar melengkung, kartu gradien & bayangan, kartu produk berwarna per kategori, hero Beranda, header Akun, dashboard admin responsif, dan halaman Kelola Produk lengkap dengan pencarian/filter/CRUD |
 
-**Verifikasi**: `flutter analyze` 0 error/0 warning · `flutter test` **59/59** ·
-`flutter build web --release` berhasil · **uji Rules 13/13 SESUI** ·
-**uji integrasi Chrome 8/8 + 10/10 + 5/5 SESUI** (10 kasus resmi modul: Create
-`skin_profiles`/`orders`, Read realtime, penolakan duplikat, persistensi F5,
-isolasi pengguna; 5 kasus CRUD produk admin; 0 console error).
+**Verifikasi**: `flutter analyze` 0 error/0 warning · `flutter test` **63/63** ·
+`flutter build web --release` berhasil · **uji Rules 15/15 SESUI** ·
+**uji integrasi Chrome 8/8 + 10/10 + 5/5 + 5/5 SESUI** (10 kasus resmi modul:
+Create `skin_profiles`/`orders`, Read realtime, penolakan duplikat, persistensi
+F5, isolasi pengguna; 5 kasus CRUD produk admin; 5 kasus fitur lengkap dua
+peran; 0 console error). Aplikasi sudah di-deploy ke Firebase Hosting.
 
 Dokumentasi lengkap: [pemetaan modul resmi](docs/minggu-10/modul-resmi.md),
 [README Minggu 10](docs/minggu-10/README.md),
@@ -165,6 +178,7 @@ Dokumentasi lengkap: [pemetaan modul resmi](docs/minggu-10/modul-resmi.md),
 [tabel uji 10 kasus](docs/minggu-10/tabel-uji.md),
 [refleksi](docs/minggu-10/refleksi.md),
 [daftar periksa](docs/minggu-10/daftar-periksa.md),
+[panduan hosting](docs/minggu-10/hosting.md),
 [bukti](docs/minggu-10/bukti/).
 
 > Yang masih manual: 2 screenshot **Firebase Console** (Data + Rules) karena

@@ -243,6 +243,26 @@ def main() -> None:
     s, b = _http(f"{ROOT}/users/{user_uid}", token=admin_token)
     catat(13, "Admin membaca users/{uid} pelanggan", "diizinkan", s, b, 200)
 
+    # 14 — pelanggan boleh melengkapi profilnya sendiri
+    s, b = _http(f"{ROOT}/users/{user_uid}", "PATCH", {"fields": {
+        "uid": _s(user_uid), "nama": _s("Rina Pelanggan"),
+        "email": _s(PELANGGAN_EMAIL), "role": _s("pelanggan"),
+        "telepon": _s("081234567890"), "alamat": _s("Jl. Uji No. 1"),
+    }}, token=user_token)
+    catat(14, "Pelanggan menyimpan nama/telepon/alamat sendiri", "diizinkan",
+          s, b, 200)
+
+    # 15 — pelanggan dilarang mengganti email sendiri
+    s, b = _http(f"{ROOT}/users/{user_uid}", "PATCH", {"fields": {
+        "uid": _s(user_uid), "nama": _s("Rina Pelanggan"),
+        "email": _s("palsu@mail.com"), "role": _s("pelanggan"),
+        "telepon": _s("081234567890"), "alamat": _s("Jl. Uji No. 1"),
+    }}, token=user_token)
+    catat(15, "Pelanggan mengubah email sendiri", "akses ditolak", s, b, 403)
+
+    # Kembalikan fixture agar data nyata tidak berubah setelah pengujian.
+    _siapkan_profil(user_uid)
+
     out = Path(__file__).resolve().parents[1] / "docs" / "minggu-10" / "hasil-uji-rules.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     ringkas = {

@@ -33,6 +33,9 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Memaksa pembacaan ulang cache Firestore (dipakai tombol Refresh admin).
+  void refreshData() => _onDataBerubah();
+
   /// Susun objek [Order] tanpa menulis ke mana pun.
   ///
   /// Minggu 10: penulisan dokumen `orders/{id}` dilakukan oleh

@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/product.dart';
 import '../../providers/product_provider.dart';
+import '../../widgets/common/admin_guard.dart';
 
 /// Halaman admin untuk mengelola katalog produk.
 ///
@@ -116,7 +117,8 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                 SnackBar(content: Text('${product.nama} dihapus')),
               );
             },
-            child: const Text('Hapus', style: TextStyle(color: AppColors.error)),
+            child:
+                const Text('Hapus', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -143,7 +145,10 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AdminGuard(child: _buildHalaman(context));
+
+  Widget _buildHalaman(BuildContext context) {
     final semua = context.watch<ProductProvider>().allProducts;
     final tampil = _produkTampil(semua);
     final lebar = MediaQuery.of(context).size.width;
@@ -178,7 +183,10 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
           // ---- Panel ringkasan + aksi utama --------------------------------
           Container(
             margin: const EdgeInsets.fromLTRB(
-              AppConstants.margin, AppConstants.margin, AppConstants.margin, 12,
+              AppConstants.margin,
+              AppConstants.margin,
+              AppConstants.margin,
+              12,
             ),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -239,11 +247,11 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    _statChip(Icons.inventory_outlined, '${semua.length}', 'Produk',
-                        AppColors.primary),
+                    _statChip(Icons.inventory_outlined, '${semua.length}',
+                        'Produk', AppColors.primary),
                     const SizedBox(width: 8),
-                    _statChip(Icons.warning_amber_outlined, '$menipis', 'Stok menipis',
-                        AppColors.warning),
+                    _statChip(Icons.warning_amber_outlined, '$menipis',
+                        'Stok menipis', AppColors.warning),
                     const SizedBox(width: 8),
                     _statChip(Icons.block_outlined, '$habis', 'Stok habis',
                         AppColors.error),
@@ -255,7 +263,8 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
 
           // ---- Pencarian, filter, dan pengurutan ---------------------------
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.margin),
+            padding:
+                const EdgeInsets.symmetric(horizontal: AppConstants.margin),
             child: Column(
               children: [
                 TextField(
@@ -319,7 +328,10 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                         isDense: true,
                         underline: const SizedBox.shrink(),
                         items: _pilihanUrutan
-                            .map((u) => DropdownMenuItem(value: u, child: Text(u, style: const TextStyle(fontSize: 13))))
+                            .map((u) => DropdownMenuItem(
+                                value: u,
+                                child: Text(u,
+                                    style: const TextStyle(fontSize: 13))))
                             .toList(),
                         onChanged: (v) => setState(() => _urutan = v!),
                       ),
@@ -337,7 +349,8 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                     if (_adaFilter)
                       TextButton.icon(
                         onPressed: _resetFilter,
-                        icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                        icon:
+                            const Icon(Icons.filter_alt_off_outlined, size: 16),
                         label: const Text('Reset filter'),
                       ),
                   ],
@@ -352,7 +365,10 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                 ? _emptyState(semua.isEmpty)
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(
-                      AppConstants.margin, 4, AppConstants.margin, AppConstants.margin,
+                      AppConstants.margin,
+                      4,
+                      AppConstants.margin,
+                      AppConstants.margin,
                     ),
                     itemCount: tampil.length,
                     itemBuilder: (context, index) =>
@@ -428,7 +444,8 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
                 onTap: () => _edit(context, p),
                 title: Text(
                   p.nama,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
                   '${p.kategori}  •  ${p.hargaFormatted}  •  Stok ${p.stok}',
@@ -444,7 +461,10 @@ class _KelolaProdukScreenState extends State<KelolaProdukScreen> {
               ),
               child: Text(
                 labelStok,
-                style: TextStyle(fontSize: 12, color: warnaStok, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: warnaStok,
+                    fontWeight: FontWeight.w600),
               ),
             ),
             if (!mobile) const SizedBox(width: 4),

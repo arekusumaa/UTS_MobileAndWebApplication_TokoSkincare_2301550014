@@ -269,6 +269,49 @@ Verifikasi: `flutter analyze` 0 error/0 warning; `flutter test` 59/59;
 error; `products` kembali berisi 10 dokumen. Screenshot `tampilan-beranda.png`
 dan `tampilan-akun.png` diperbarui oleh `ambil-tampilan.js`.
 
+## 11. Melengkapi fitur dua peran & deploy online
+
+Dosen meminta fitur aplikasi dilengkapi untuk **pelanggan dan admin** sebelum
+aplikasi dibuka online. Yang ditambahkan:
+
+### Pelanggan
+
+| Fitur | Berkas | Penjelasan |
+|---|---|---|
+| Detail pesanan realtime | `screens/customer/detail_pesanan_screen.dart` **(baru)**, rute `/riwayat/:id` | Membaca `streamPesananSaya()`, jadi pesanan orang lain tidak bisa dibuka lewat URL. Menampilkan status tracker, penerima, items, dan total. |
+| Status tracker bersama | `widgets/order/status_tracker.dart` **(baru)** | Dipakai ulang oleh Status Pesanan dan Detail Pesanan agar empat tahap status konsisten. |
+| Ubah profil | `screens/customer/ubah_profil_screen.dart` **(baru)**, rute `/ubah-profil`, menu di Akun | Nama, telepon, alamat disimpan ke `users/{uid}` lewat `LayananToko.simpanProfil()`. Checkout otomatis mengisi ulang data ini. |
+| Model & konverter | `data/models/app_user.dart`, `firestore_converters.dart` | `AppUser` kini punya `telepon` dan `alamat` + `copyWith()`. |
+
+### Admin
+
+| Fitur | Berkas | Penjelasan |
+|---|---|---|
+| Gerbang akses | `widgets/common/admin_guard.dart` **(baru)** | Empat layar admin dibungkus guard. Pelanggan yang mengetik `/admin/produk` melihat "Akses Ditolak", bukan layar kelola. |
+| Konsol pesanan lengkap | `screens/admin/kelola_pesanan_screen.dart` | Statistik (Total/Menunggu/Diproses/Selesai), pencarian nomor/nama/telepon/alamat, filter status ChoiceChip, Reset filter, tombol Refresh, dan perubahan status. |
+| Refresh data | `providers/order_provider.dart` | `refreshData()` ditambahkan. |
+| Format subtotal | `data/models/cart_item.dart` | `subtotalFormatted` dipakai bersama. |
+
+### Keamanan & aturan
+
+- `firestore.rules` kini mengizinkan pemilik dokumen `users/{uid}` mengubah
+  **nama, telepon, alamat** saja. `uid`, `email`, dan `role` tetap terkunci;
+  admin masih satu-satunya yang bisa mengubah role.
+- `scripts/uji_rules.py` ditambah kasus 14 (profil sendiri diizinkan) dan 15
+  (email sendiri ditolak), lalu fixture dikembalikan setelah uji.
+
+### Hosting
+
+- `firebase.json` ditambah blok `hosting` (`public: build/web`, rewrite ke
+  `/index.html`, cache JS/JSON 5 menit).
+- Deploy berhasil ke **https://toko-skincare-fec17.web.app**.
+- Panduan lengkap ada di [`hosting.md`](hosting.md).
+
+Verifikasi: `flutter analyze` 0 error/0 warning; `flutter test` **63/63**;
+`flutter build web --release` OK; rules **15/15 SESUI**; CRUD **5/5 SESUI**;
+fitur dua peran **5/5 SESUI**, 0 console error; hash `main.dart.js` hosting =
+`build/web`.
+
 > Catatan operasional: token OAuth `firebase-tools` dapat kedaluwarsa. Bila
 > uji integrasi melaporkan "dokumen tidak ditemukan" padahal UI menampilkannya,
 > jalankan `firebase firestore:databases:list --project toko-skincare-fec17`

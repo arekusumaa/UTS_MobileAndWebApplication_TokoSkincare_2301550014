@@ -1,10 +1,10 @@
 {
-  "tanggal": "2026-11-23T05:11:17.485005+00:00",
+  "tanggal": "2026-11-30T04:10:45.902887+00:00",
   "project": "toko-skincare-fec17",
   "admin_uid": "JRYpdzItPOcyCYHNI2plizDAyHg1",
   "pelanggan_uid": "stjEG021jVXudJIN0uY57wdhoDq1",
-  "total": 13,
-  "sesuai": 13,
+  "total": 15,
+  "sesuai": 15,
   "hasil": [
     {
       "no": 1,
@@ -95,6 +95,20 @@
       "kasus": "Admin membaca users/{uid} pelanggan",
       "diharapkan": "HTTP 200 — diizinkan",
       "aktual": "HTTP 200 — diizinkan",
+      "status": "SESUI"
+    },
+    {
+      "no": 14,
+      "kasus": "Pelanggan menyimpan nama/telepon/alamat sendiri",
+      "diharapkan": "HTTP 200 — diizinkan",
+      "aktual": "HTTP 200 — diizinkan",
+      "status": "SESUI"
+    },
+    {
+      "no": 15,
+      "kasus": "Pelanggan mengubah email sendiri",
+      "diharapkan": "HTTP 403 — akses ditolak",
+      "aktual": "HTTP 403 — Missing or insufficient permissions.",
       "status": "SESUI"
     }
   ]

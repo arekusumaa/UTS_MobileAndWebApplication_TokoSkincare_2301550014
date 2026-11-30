@@ -26,7 +26,7 @@ Rincian **50 test**:
 
 ---
 
-## 2. Uji Security Rules langsung ke server (13 kasus)
+## 2. Uji Security Rules langsung ke server (15 kasus)
 
 `python scripts/uji_rules.py` meminta **ID token Firebase** untuk akun admin dan
 pelanggan, lalu mengirim request REST ke Firestore. Jadi yang diuji adalah
@@ -48,9 +48,12 @@ Hasil mentah: [`hasil-uji-rules.json`](hasil-uji-rules.json).
 | 11 | Admin menghapus produk uji | HTTP 200 | HTTP 200 | SESUI |
 | 12 | Admin query semua `orders` | HTTP 200 | HTTP 200 | SESUI |
 | 13 | Admin membaca `users/{uid}` pelanggan | HTTP 200 | HTTP 200 | SESUI |
+| 14 | Pelanggan menyimpan nama/telepon/alamat sendiri | HTTP 200 | HTTP 200 | SESUI |
+| 15 | Pelanggan mengubah `email` sendiri | HTTP 403 | HTTP 403 | SESUI |
 
-**13/13 SESUI.** Dokumen uji `UJI-RULES-001` langsung dihapus pada kasus 11,
-sehingga tidak meninggalkan sampah data.
+**15/15 SESUI.** Dokumen uji `UJI-RULES-001` langsung dihapus pada kasus 11,
+sehingga tidak meninggalkan sampah data. Fixture `users/{pelanggan}` juga
+dikembalikan ke nilai awal setelah kasus 15.
 
 > Catatan: sebelum uji dijalankan, skrip menyiapkan dokumen `users/{pelanggan}`
 > memakai token pemilik project (fixture), meniru login pertama pelanggan.
@@ -188,7 +191,31 @@ lewat `bukti/tampilan-beranda.png` dan `bukti/tampilan-akun.png`:
 
 ---
 
-## 7. Cara mengulang seluruh pengujian
+## 7. Fitur lengkap dua peran + hosting (5 kasus)
+
+Dijalankan dengan `node video/scripts/uji-fitur-lengkap.js` setelah build dan
+server lokal aktif. Skrip memakai pohon semantics Flutter Web dan mengecek
+langsung keadaan UI.
+
+| No | Kasus | Diharapkan | Hasil nyata | Status |
+|---|---|---|---|---|
+| 1 | Pelanggan mengetik URL `/admin/produk` | Halaman Akses Ditolak | Pesan "Halaman ini khusus admin" tampil | SESUI |
+| 2 | Pelanggan membuka Ubah Profil | Field nama/telepon/alamat tersedia | Ketiga field tampil | SESUI |
+| 3 | Pelanggan menyimpan profil | SnackBar sukses + tersimpan di Firestore | SnackBar tampil; REST menampilkan `nama`, `telepon`, `alamat`, `role` tetap `pelanggan` | SESUI |
+| 4 | Pelanggan membuka detail pesanan dari riwayat | Detail + status tracker realtime | `ORD-20261117-08214` tampil dengan 4 tahap status | SESUI |
+| 5 | Admin membuka Kelola Pesanan | Statistik, pencarian, filter status | Panel "Semua Pesanan" + field cari tampil | SESUI |
+
+**5/5 SESUI**, 0 console error. Bukti: `bukti/25-detail-pesanan-pelanggan.png`,
+`bukti/26-konsol-pesanan-admin.png`, `bukti/27-ubah-profil.png`,
+`bukti/hasil-uji-fitur-lengkap.json`.
+
+Deploy: `firebase deploy --only firestore:rules,firestore:indexes,hosting
+--project toko-skincare-fec17` berhasil; hash `main.dart.js` di hosting sama
+dengan `build/web`. URL: https://toko-skincare-fec17.web.app
+
+---
+
+## 8. Cara mengulang seluruh pengujian
 
 ```bash
 # 0. Pastikan rules aktif & token firebase-tools segar
@@ -211,7 +238,11 @@ cd video && NO_PROXY="127.0.0.1,localhost" node scripts/uji-firestore-m10.js   #
 cd video && NO_PROXY="127.0.0.1,localhost" node scripts/uji-modul-m10.js      # 10/10
 cd video && NO_PROXY="127.0.0.1,localhost" node scripts/uji-role-admin.js     # role admin
 cd video && NO_PROXY="127.0.0.1,localhost" node scripts/uji-crud-produk.js    # 5/5 CRUD
+cd video && NO_PROXY="127.0.0.1,localhost" node scripts/uji-fitur-lengkap.js  # 5/5 dua peran
 cd video && NO_PROXY="127.0.0.1,localhost" node scripts/buat-bukti-data.js    # gambar isi collection
+
+# 6. Deploy online
+firebase deploy --only firestore:rules,firestore:indexes,hosting --project toko-skincare-fec17
 
 # 5. Rekam isi database
 python scripts/verifikasi_data.py
