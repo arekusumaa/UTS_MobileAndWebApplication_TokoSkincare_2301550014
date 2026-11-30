@@ -7,18 +7,23 @@ import '../../core/constants/app_constants.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../data/models/order.dart';
+import '../../widgets/common/admin_guard.dart';
 import '../../widgets/common/logout_button.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AdminGuard(child: _buildHalaman(context));
+
+  Widget _buildHalaman(BuildContext context) {
     final productProvider = context.watch<ProductProvider>();
     final orderProvider = context.watch<OrderProvider>();
 
     final totalProduk = productProvider.allProducts.length;
-    final totalStok = productProvider.allProducts.fold(0, (sum, p) => sum + p.stok);
+    final totalStok =
+        productProvider.allProducts.fold(0, (sum, p) => sum + p.stok);
     final pesananMenunggu = orderProvider.orders
         .where((o) => o.status == OrderStatus.menunggu)
         .length;
@@ -38,10 +43,10 @@ class AdminDashboardScreen extends StatelessWidget {
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
+              crossAxisCount: MediaQuery.of(context).size.width >= 1100 ? 4 : 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.2,
+              childAspectRatio: 1.5,
               children: [
                 _buildStatCard(
                   title: 'Total Produk',
@@ -111,7 +116,8 @@ class AdminDashboardScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle, color: AppColors.success),
                     SizedBox(width: 8),
-                    Text('Semua stok aman', style: TextStyle(color: AppColors.success)),
+                    Text('Semua stok aman',
+                        style: TextStyle(color: AppColors.success)),
                   ],
                 ),
               )
@@ -122,9 +128,12 @@ class AdminDashboardScreen extends StatelessWidget {
                     return ListTile(
                       title: Text(p.nama, style: const TextStyle(fontSize: 14)),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: p.isStokHabis ? AppColors.errorLight : AppColors.warningLight,
+                          color: p.isStokHabis
+                              ? AppColors.errorLight
+                              : AppColors.warningLight,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -132,7 +141,9 @@ class AdminDashboardScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: p.isStokHabis ? AppColors.error : AppColors.warning,
+                            color: p.isStokHabis
+                                ? AppColors.error
+                                : AppColors.warning,
                           ),
                         ),
                       ),
@@ -155,23 +166,42 @@ class AdminDashboardScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          colors: [
+            color.withValues(alpha: 0.18),
+            AppColors.gradientSoftB,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, color: color, size: 28),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
           Text(
             value,
             style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w500,
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
-          Text(title, style: AppTextStyles.caption),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -190,12 +220,27 @@ class AdminDashboardScreen extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 28, color: AppColors.primary),
-              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.gradientA, AppColors.gradientB],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 18, color: Colors.white),
+              ),
+              const SizedBox(height: 14),
+              Icon(icon, size: 26, color: AppColors.primaryDark),
+              const SizedBox(height: 6),
               Text(title,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                  textAlign: TextAlign.center),
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.start),
             ],
           ),
         ),

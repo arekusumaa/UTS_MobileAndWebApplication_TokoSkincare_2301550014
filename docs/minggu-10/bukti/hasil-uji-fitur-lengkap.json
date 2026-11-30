@@ -1,0 +1,40 @@
+{
+  "hasil": [
+    {
+      "no": 1,
+      "kasus": "Pelanggan membuka URL admin langsung",
+      "diharapkan": "halaman akses ditolak",
+      "nyata": "pesan Akses Ditolak tampil",
+      "status": "SESUI"
+    },
+    {
+      "no": 2,
+      "kasus": "Form Ubah Profil terbuka",
+      "diharapkan": "field nama tersedia",
+      "nyata": "form tampil",
+      "status": "SESUI"
+    },
+    {
+      "no": 3,
+      "kasus": "Pelanggan menyimpan profil",
+      "diharapkan": "SnackBar sukses",
+      "nyata": "profil tersimpan",
+      "status": "SESUI"
+    },
+    {
+      "no": 4,
+      "kasus": "Pelanggan melihat detail pesanan",
+      "diharapkan": "detail + status realtime",
+      "nyata": "detail ORD-20261117-08214 menampilkan status tracker",
+      "status": "SESUI"
+    },
+    {
+      "no": 5,
+      "kasus": "Admin membuka konsol pesanan",
+      "diharapkan": "statistik + pencarian + filter",
+      "nyata": "panel statistik dan field pencarian tampil",
+      "status": "SESUI"
+    }
+  ],
+  "consoleErrors": []
+}

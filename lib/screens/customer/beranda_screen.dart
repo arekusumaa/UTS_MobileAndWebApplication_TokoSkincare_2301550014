@@ -4,30 +4,49 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/filter_produk.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/skin_profile_provider.dart';
+import '../../data/models/app_user.dart';
 import '../../data/models/product.dart';
+import '../../services/layanan_firestore.dart';
+import '../../widgets/common/admin_product_shortcuts.dart';
 import '../../widgets/common/app_bottom_nav.dart';
 import '../../widgets/common/app_sidebar.dart';
-import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/logout_button.dart';
+import '../../widgets/common/stream_keadaan.dart';
 import '../../widgets/product/product_grid.dart';
 
 class BerandaScreen extends StatefulWidget {
-  const BerandaScreen({super.key});
+  const BerandaScreen({super.key, this.layanan});
+
+  /// Injeksi untuk widget test: `LayananMemori()` tanpa koneksi Firebase.
+  final LayananToko? layanan;
 
   @override
   State<BerandaScreen> createState() => _BerandaScreenState();
 }
 
 class _BerandaScreenState extends State<BerandaScreen> {
+  Stream<AppUser?>? _streamProfil;
+  Stream<List<Product>>? _streamProduk;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final service = widget.layanan ?? context.read<LayananToko>();
+    _streamProfil ??= service.streamProfilSaya();
+    _streamProduk ??= service.streamDaftarProduk();
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthProvider>();
-      context.read<SkinProfileProvider>()
+      context
+          .read<SkinProfileProvider>()
           .loadProfile(auth.currentUser?.id ?? '');
     });
   }
@@ -45,55 +64,135 @@ class _BerandaScreenState extends State<BerandaScreen> {
       case 3:
         context.go('/akun');
         break;
+      case 4:
+        context.go('/admin/produk');
+        break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final productProvider = context.watch<ProductProvider>();
     final skinProfile = context.watch<SkinProfileProvider>();
     final width = MediaQuery.of(context).size.width;
     final isWeb = width >= AppConstants.mobileBreakpoint;
 
     final userName = auth.currentUser?.nama ?? 'Pengguna';
-    final rekomendasi = productProvider.getRekomendasi(skinProfile.profile.tipeKulit);
+
+    final actions = <Widget>[
+      if (auth.isAdmin)
+        Tooltip(
+          message: 'Kelola produk',
+          child: TextButton.icon(
+            onPressed: () => context.go('/admin/produk'),
+            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+            label: Text(isWeb ? 'Kelola Produk' : 'Admin'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+          ),
+        ),
+      const LogoutButton(),
+    ];
 
     final content = SingleChildScrollView(
       padding: const EdgeInsets.all(AppConstants.margin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Greeting
-          Text('Halo, $userName!', style: AppTextStyles.judul),
-          const SizedBox(height: 4),
-          Text('Temukan skincare terbaik untuk kulitmu', style: AppTextStyles.keterangan),
-          const SizedBox(height: 20),
-
-          // Search bar
-          GestureDetector(
-            onTap: () => context.go('/produk'),
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+          // Hero sapaan realtime dari users/{uid} (modul Minggu 10).
+          // Profil yang diubah di Console langsung terbaca tanpa login ulang.
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.gradientA, AppColors.gradientB],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              child: const Row(
-                children: [
-                  Icon(Icons.search, color: AppColors.textSecondary),
-                  SizedBox(width: 12),
-                  Text(
-                    'Cari produk skincare...',
-                    style: TextStyle(color: AppColors.textTertiary, fontSize: 16),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryGlow.withValues(alpha: 0.45),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child:
+                          const Icon(Icons.auto_awesome, color: Colors.white),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: StreamBuilder<AppUser?>(
+                        stream: _streamProfil,
+                        builder: (context, snapshot) => Text(
+                          'Halo, ${snapshot.data?.nama ?? userName}!',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Temukan skincare terbaik untuk kulitmu',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () => context.go('/produk'),
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.search, color: AppColors.primary, size: 20),
+                        SizedBox(width: 10),
+                        Text(
+                          'Cari produk skincare...',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 14),
+                        ),
+                        Spacer(),
+                        Icon(Icons.arrow_forward_ios,
+                            size: 14, color: AppColors.primary),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),
+
+          // Pintasan CRUD produk khusus admin — terlihat langsung di Beranda.
+          if (auth.isAdmin) ...[
+            const AdminProductShortcuts(),
+            const SizedBox(height: 20),
+          ],
 
           // Skin profile banner
           if (skinProfile.profile.isEmpty)
@@ -106,7 +205,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.face_retouching_natural, color: AppColors.primary),
+                  const Icon(Icons.face_retouching_natural,
+                      color: AppColors.primary),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -145,7 +245,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+                  const Icon(Icons.check_circle,
+                      color: AppColors.success, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -201,19 +302,23 @@ class _BerandaScreenState extends State<BerandaScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          if (rekomendasi.isEmpty)
-            EmptyState(
-              title: 'Belum ada rekomendasi',
-              message: 'Lengkapi profil kulit untuk rekomendasi yang lebih akurat',
-              icon: Icons.recommend_outlined,
-              buttonText: 'Lihat Semua Produk',
-              onButtonPressed: () => context.go('/produk'),
-            )
-          else
-            ProductGrid(
-              products: rekomendasi,
+          // Daftar rekomendasi dibaca langsung dari `products.snapshots()`.
+          // Tiga keadaan StreamBuilder (loading / error / kosong) ditangani
+          // StreamKeadaan; filter tipe kulit dihitung di sisi Dart.
+          StreamKeadaan<List<Product>>(
+            stream: _streamProduk ?? Stream.value(const <Product>[]),
+            isEmpty: (daftar) => daftar.isEmpty,
+            judulKosong: 'Belum ada produk',
+            pesanKosong: 'Produk akan tampil setelah admin menambahkannya',
+            ikonKosong: Icons.recommend_outlined,
+            builder: (context, daftar) => ProductGrid(
+              products: rekomendasiDariStream(
+                daftar,
+                skinProfile.profile.tipeKulit,
+              ),
               onTap: (p) => context.go('/produk/${p.id}'),
             ),
+          ),
         ],
       ),
     );
@@ -222,12 +327,16 @@ class _BerandaScreenState extends State<BerandaScreen> {
       return Scaffold(
         body: Row(
           children: [
-            AppSidebar(currentIndex: 0, onTap: (i) => _navigateTo(i)),
+            AppSidebar(
+              currentIndex: 0,
+              onTap: (i) => _navigateTo(i),
+              isAdmin: auth.isAdmin,
+            ),
             Expanded(
               child: Scaffold(
                 appBar: AppBar(
                   title: const Text('Beranda'),
-                  actions: const [LogoutButton()],
+                  actions: actions,
                 ),
                 body: content,
               ),
@@ -240,10 +349,14 @@ class _BerandaScreenState extends State<BerandaScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Beranda'),
-        actions: const [LogoutButton()],
+        actions: actions,
       ),
       body: content,
-      bottomNavigationBar: AppBottomNav(currentIndex: 0, onTap: (i) => _navigateTo(i)),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: 0,
+        onTap: (i) => _navigateTo(i),
+        isAdmin: auth.isAdmin,
+      ),
     );
   }
 }

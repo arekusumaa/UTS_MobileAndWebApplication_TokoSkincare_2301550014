@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -25,6 +24,9 @@ class AkunScreen extends StatelessWidget {
         context.go('/keranjang');
         break;
       case 3:
+        break;
+      case 4:
+        context.go('/admin/produk');
         break;
     }
   }
@@ -60,26 +62,49 @@ class AkunScreen extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.backgroundSecondary,
-              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                colors: [AppColors.gradientA, AppColors.gradientB],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryGlow.withValues(alpha: 0.4),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               children: [
                 CircleAvatar(
-                  radius: 36,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  child: Text(initials, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+                  radius: 38,
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primary,
+                  child: Text(initials,
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(height: 12),
-                Text(user.nama, style: AppTextStyles.subjudul),
+                Text(user.nama,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    )),
                 const SizedBox(height: 4),
-                Text(user.email, style: AppTextStyles.keterangan),
+                Text(user.email,
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: user.isAdmin ? AppColors.primaryLight : AppColors.successLight,
+                    color: user.isAdmin
+                        ? AppColors.primaryLight
+                        : AppColors.successLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -87,7 +112,9 @@ class AkunScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: user.isAdmin ? AppColors.primaryDark : AppColors.success,
+                      color: user.isAdmin
+                          ? AppColors.primaryDark
+                          : AppColors.success,
                     ),
                   ),
                 ),
@@ -97,6 +124,14 @@ class AkunScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Menu items
+          _buildMenuItem(
+            icon: Icons.manage_accounts_outlined,
+            title: 'Ubah Profil',
+            subtitle: user.telepon.isEmpty
+                ? 'Nama, telepon, dan alamat penerima'
+                : '${user.telepon} • ${user.alamat.isEmpty ? 'alamat belum diisi' : 'alamat tersimpan'}',
+            onTap: () => context.push('/ubah-profil', extra: user),
+          ),
           _buildMenuItem(
             icon: Icons.face_retouching_natural,
             title: 'Profil Kulit',
@@ -117,13 +152,20 @@ class AkunScreen extends StatelessWidget {
             subtitle: '${cart.totalItems} item',
             onTap: () => context.go('/keranjang'),
           ),
-          if (user.isAdmin)
+          if (user.isAdmin) ...[
             _buildMenuItem(
               icon: Icons.admin_panel_settings,
               title: 'Dashboard Admin',
               subtitle: 'Kelola produk & pesanan',
               onTap: () => context.go('/admin'),
             ),
+            _buildMenuItem(
+              icon: Icons.inventory_2_outlined,
+              title: 'Kelola Produk',
+              subtitle: 'Tambah, edit, dan hapus produk',
+              onTap: () => context.go('/admin/produk'),
+            ),
+          ],
           _buildMenuItem(
             icon: Icons.settings_outlined,
             title: 'Pengaturan',
@@ -145,7 +187,8 @@ class AkunScreen extends StatelessWidget {
                 await auth.logout();
               },
               icon: const Icon(Icons.logout, color: AppColors.error),
-              label: const Text('Keluar', style: TextStyle(color: AppColors.error)),
+              label: const Text('Keluar',
+                  style: TextStyle(color: AppColors.error)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 side: const BorderSide(color: AppColors.error),
@@ -163,7 +206,11 @@ class AkunScreen extends StatelessWidget {
       return Scaffold(
         body: Row(
           children: [
-            AppSidebar(currentIndex: 3, onTap: (i) => _navigateTo(context, i)),
+            AppSidebar(
+              currentIndex: 3,
+              onTap: (i) => _navigateTo(context, i),
+              isAdmin: user.isAdmin,
+            ),
             Expanded(
               child: Scaffold(
                 appBar: AppBar(title: const Text('Akun')),
@@ -178,7 +225,11 @@ class AkunScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Akun')),
       body: content,
-      bottomNavigationBar: AppBottomNav(currentIndex: 3, onTap: (i) => _navigateTo(context, i)),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: 3,
+        onTap: (i) => _navigateTo(context, i),
+        isAdmin: user.isAdmin,
+      ),
     );
   }
 
@@ -193,9 +244,13 @@ class AkunScreen extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         leading: Icon(icon, color: AppColors.primary),
-        title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+        title: Text(title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+        subtitle: Text(subtitle,
+            style:
+                const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+        trailing:
+            const Icon(Icons.chevron_right, color: AppColors.textTertiary),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
     );

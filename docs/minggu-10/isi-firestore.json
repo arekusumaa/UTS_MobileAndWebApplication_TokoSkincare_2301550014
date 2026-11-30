@@ -1,0 +1,53 @@
+{
+  "tanggal": "2026-11-23T08:05:09.560784+00:00",
+  "project": "toko-skincare-fec17",
+  "lokasi": "asia-southeast2",
+  "collections": {
+    "users": [
+      "JRYpdzItPOcyCYHNI2plizDAyHg1",
+      "stjEG021jVXudJIN0uY57wdhoDq1"
+    ],
+    "products": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10"
+    ],
+    "skin_profiles": [
+      "stjEG021jVXudJIN0uY57wdhoDq1"
+    ],
+    "orders": [
+      "ORD-20261116-28504",
+      "ORD-20261116-59338",
+      "ORD-20261116-62942",
+      "ORD-20261117-08214",
+      "ORD-20261117-76837"
+    ],
+    "carts": [],
+    "carts/{pelanggan}/items": []
+  },
+  "jumlah": {
+    "users": 2,
+    "products": 10,
+    "skin_profiles": 1,
+    "orders": 5,
+    "carts": 0,
+    "carts/{pelanggan}/items": 0
+  },
+  "role": {
+    "admin": {
+      "uid": "JRYpdzItPOcyCYHNI2plizDAyHg1",
+      "role": "admin"
+    },
+    "pelanggan": {
+      "uid": "stjEG021jVXudJIN0uY57wdhoDq1",
+      "role": "pelanggan"
+    }
+  }
+}

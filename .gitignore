@@ -23,3 +23,6 @@ build/
 .flutter/
 .pub-cache/
 .pub/
+
+# Firebase CLI cache
+.firebase/

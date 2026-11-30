@@ -83,12 +83,14 @@ class DetailProdukScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            _buildBadge(product.kategori, AppColors.backgroundSecondary, AppColors.textSecondary),
+            _buildBadge(product.kategori, AppColors.backgroundSecondary,
+                AppColors.textSecondary),
             const SizedBox(width: 8),
             ...product.tipeKulitCocok.map(
               (tk) => Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: _buildBadge(tk, AppColors.backgroundTertiary, AppColors.primary),
+                child: _buildBadge(
+                    tk, AppColors.backgroundTertiary, AppColors.primary),
               ),
             ),
           ],
@@ -98,7 +100,9 @@ class DetailProdukScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(product.hargaFormatted,
             style: const TextStyle(
-                fontSize: 20, fontWeight: FontWeight.w500, color: AppColors.primary)),
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                color: AppColors.primary)),
         const SizedBox(height: 12),
         _buildStokIndicator(product),
         const SizedBox(height: 20),
@@ -121,7 +125,9 @@ class DetailProdukScreen extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label, style: TextStyle(fontSize: 12, color: fg, fontWeight: FontWeight.w400)),
+      child: Text(label,
+          style:
+              TextStyle(fontSize: 12, color: fg, fontWeight: FontWeight.w400)),
     );
   }
 
@@ -142,7 +148,9 @@ class DetailProdukScreen extends StatelessWidget {
       children: [
         Icon(Icons.inventory_2_outlined, size: 18, color: color),
         const SizedBox(width: 6),
-        Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: color)),
+        Text(text,
+            style: TextStyle(
+                fontSize: 14, fontWeight: FontWeight.w500, color: color)),
       ],
     );
   }
@@ -177,7 +185,8 @@ class DetailProdukScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+      child: Text(label,
+          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
     );
   }
 
@@ -211,7 +220,10 @@ class DetailProdukScreen extends StatelessWidget {
             if (product.isPaoExpired)
               const Text(
                 'Perhatian: PAO akan kadaluarsa segera!',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.error),
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.error),
               ),
           ],
         ],
@@ -238,7 +250,8 @@ class DetailProdukScreen extends StatelessWidget {
                       ScaffoldMessenger.of(context).hideCurrentSnackBar();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('${product.nama} ditambah ke keranjang'),
+                          content:
+                              Text('${product.nama} ditambah ke keranjang'),
                           action: SnackBarAction(
                             label: 'Lihat',
                             onPressed: () => context.go('/keranjang'),

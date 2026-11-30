@@ -7,7 +7,7 @@ import '../../core/constants/app_constants.dart';
 import '../../providers/order_provider.dart';
 import '../../widgets/common/custom_button.dart';
 import '../../widgets/common/empty_state.dart';
-import '../../data/models/order.dart';
+import '../../widgets/order/status_tracker.dart';
 
 class StatusPesananScreen extends StatelessWidget {
   const StatusPesananScreen({super.key});
@@ -51,10 +51,12 @@ class StatusPesananScreen extends StatelessWidget {
                       color: AppColors.successLight,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check, color: AppColors.success, size: 40),
+                    child: const Icon(Icons.check,
+                        color: AppColors.success, size: 40),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Pesanan Berhasil Dibuat!', style: AppTextStyles.judul),
+                  const Text('Pesanan Berhasil Dibuat!',
+                      style: AppTextStyles.judul),
                   const SizedBox(height: 4),
                   Text('Nomor: ${order.id}', style: AppTextStyles.keterangan),
                 ],
@@ -63,7 +65,7 @@ class StatusPesananScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Status tracker
-            _buildStatusTracker(order.status),
+            StatusTracker(status: order.status),
             const SizedBox(height: 24),
 
             // Order summary
@@ -79,11 +81,14 @@ class StatusPesananScreen extends StatelessWidget {
                 children: [
                   const Text('Detail Pesanan', style: AppTextStyles.subjudul),
                   const SizedBox(height: 12),
-                  Text('Tanggal: ${order.tanggalFormatted}', style: AppTextStyles.keterangan),
+                  Text('Tanggal: ${order.tanggalFormatted}',
+                      style: AppTextStyles.keterangan),
                   const SizedBox(height: 4),
-                  Text('Penerima: ${order.namaPenerima ?? '-'}', style: AppTextStyles.keterangan),
+                  Text('Penerima: ${order.namaPenerima ?? '-'}',
+                      style: AppTextStyles.keterangan),
                   const SizedBox(height: 4),
-                  Text('Alamat: ${order.alamat}', style: AppTextStyles.keterangan),
+                  Text('Alamat: ${order.alamat}',
+                      style: AppTextStyles.keterangan),
                   const SizedBox(height: 12),
                   const Divider(),
                   const SizedBox(height: 8),
@@ -142,85 +147,6 @@ class StatusPesananScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildStatusTracker(OrderStatus currentStatus) {
-    final statuses = OrderStatus.values;
-    final currentIdx = statuses.indexOf(currentStatus);
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Status Pengiriman', style: AppTextStyles.subjudul),
-          const SizedBox(height: 16),
-          Row(
-            children: statuses.asMap().entries.map((entry) {
-              final idx = entry.key;
-              final status = entry.value;
-              final isDone = idx <= currentIdx;
-              final isCurrent = idx == currentIdx;
-
-              Color color;
-              if (isDone) {
-                color = AppColors.success;
-              } else {
-                color = AppColors.textTertiary;
-              }
-
-              return Expanded(
-                child: Row(
-                  children: [
-                    Column(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: isDone ? color : AppColors.background,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDone ? color : AppColors.border,
-                              width: 2,
-                            ),
-                          ),
-                          child: isDone
-                              ? const Icon(Icons.check, color: Colors.white, size: 16)
-                              : null,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          status.label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: isCurrent ? FontWeight.w500 : FontWeight.w400,
-                            color: isDone ? AppColors.textPrimary : AppColors.textTertiary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                    if (idx < statuses.length - 1)
-                      Expanded(
-                        child: Container(
-                          height: 2,
-                          margin: const EdgeInsets.only(bottom: 20),
-                          color: idx < currentIdx ? AppColors.success : AppColors.border,
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
       ),
     );
   }

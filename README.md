@@ -14,14 +14,23 @@ Aplikasi toko skincare dengan pengingat PAO (Period After Opening) dan filter be
 
 SkinCare Store membantu pengguna menemukan produk skincare yang cocok untuk tipe kulitnya. Pengguna dapat mengisi profil kulit (tipe kulit, concern, alergi), menjelajah katalog produk, memesan produk, dan memantau status pesanan. Setiap produk dilengkapi informasi kandungan aktif dan PAO. Tersedia pula dashboard admin untuk mengelola produk dan pesanan.
 
+## Aplikasi Online (Firebase Hosting)
+
+- **URL utama:** https://toko-skincare-fec17.web.app
+- **URL alternatif:** https://toko-skincare-fec17.firebaseapp.com
+- Project Firebase: `toko-skincare-fec17` (Spark), region Firestore `asia-southeast2`
+- Akun demo: `rina@mail.com` (pelanggan) dan `admin@skincare.id` (admin), password `123456`
+- Cara deploy ulang: lihat [`docs/minggu-10/hosting.md`](docs/minggu-10/hosting.md)
+
 ## Teknologi
 
 - Flutter + Dart (dijalankan di Chrome / web)
 - Provider (state management)
 - GoRouter (navigasi)
 - **Firebase Authentication 7.0.1 + firebase_core 5.1.0** (login Email/Password, Minggu 9 — paket Spark)
+- **Cloud Firestore 7.1.0 + Security Rules** (Minggu 10, branch `minggu-10-firestore`)
 - Material 3 (warna primer #D95778)
-- Mock data untuk produk/keranjang/pesanan (Firestore menyusul di Minggu 10)
+- Mode data simulasi tetap tersedia lewat `--dart-define=PAKAI_MOCK=true`
 
 ## Tautan
 
@@ -30,6 +39,7 @@ SkinCare Store membantu pengguna menemukan produk skincare yang cocok untuk tipe
 - Video UTS (lengkap 6:15): [`video/out/uts-skincare-store-final.mp4`](video/out/uts-skincare-store-final.mp4)
 - Proposal UTS: [`docs/uts/proposal-uts-skincare-store.docx`](docs/uts/proposal-uts-skincare-store.docx)
 - **Laporan Minggu 9 (Firebase Login)**: [`docs/minggu-09/README.md`](docs/minggu-09/README.md)
+- **Laporan Minggu 10 (Cloud Firestore & Security Rules)**: [`docs/minggu-10/README.md`](docs/minggu-10/README.md)
 
 ## Video UTS
 
@@ -60,15 +70,25 @@ Cara render ulang: [`video/README.md`](video/README.md).
 
 ```bash
 flutter pub get
+firebase deploy --only firestore:rules,firestore:indexes --project toko-skincare-fec17
+python scripts/promote_admin.py        # sekali saja, menjadikan akun admin
 flutter run -d chrome
+
 # atau build statis:
 flutter build web --release
+
+# mode data simulasi (UTS / screenshot, tanpa Firestore):
+flutter run -d chrome --dart-define=PAKAI_MOCK=true
 ```
 
 > **Mulai Minggu 9 aplikasi wajib terhubung ke Firebase.** `main.dart` memanggil
 > `await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`
 > sebelum `runApp`. Konfigurasi ada di `lib/firebase_options.dart` dan hanya
-> diset untuk platform **web** (target praktikum Minggu 9 = Chrome).
+> diset untuk platform **web** (target praktikum = Chrome).
+>
+> **Branch:** pekerjaan Minggu 10 ada di `minggu-10-firestore`. Branch `main`
+> sengaja dibiarkan pada kondisi Minggu 9 agar penilaian UTS tidak tercampur.
+> Untuk UTS, data simulasi masih diperbolehkan oleh brief.
 
 Akun simulasi (tersimpan sungguhan di Firebase Authentication, **bukan** lagi
 data di memori; password ini sengaja bukan password asli):
@@ -83,8 +103,9 @@ Akun baru juga bisa dibuat langsung lewat tombol **Daftar** pada halaman Masuk.
 ## Minggu 9 — Firebase Authentication
 
 Project Firebase `toko-skincare-fec17` (paket **Spark**, tanpa billing) sudah
-terhubung. Hanya penyedia **Email/Password** yang diaktifkan; **Firestore belum
-dipakai** (jadwal Minggu 10).
+terhubung. Hanya penyedia **Email/Password** yang diaktifkan. Bagian ini
+mendokumentasikan kondisi **Minggu 9**; Firestore ditambahkan pada Minggu 10
+(lihat bagian berikutnya).
 
 | Yang berjalan | Ringkasan |
 |---|---|
@@ -106,10 +127,63 @@ Dokumentasi lengkap: [tabel uji 9 kasus](docs/minggu-09/tabel-uji-login.md),
 Untuk mengulang uji login otomatis:
 
 ```bash
-cd build/web && python -m http.server 8137 --bind 127.0.0.1
+# dari root project — server dengan header anti-cache (direkomendasikan)
+python scripts/serve_web_no_cache.py
 # terminal lain:
 cd video && node scripts/uji-login-m9.js
 ```
+
+> Kalau tampilan terasa tidak berubah setelah rebuild, gunakan server di atas
+> lalu buka `http://127.0.0.1:8137` dengan **Ctrl+Shift+R** (hard reload),
+> atau buka jendela incognito. Browser dapat menyimpan `main.dart.js` lama.
+
+## Minggu 10 — Cloud Firestore: Collection, Tambah & Tampilkan Data
+
+Branch `minggu-10-firestore` mengganti `MockDataSource` dengan
+`FirestoreDataSource` untuk **5 collection**: `users`, `products`,
+`skin_profiles`, `orders`, `carts`. Peran admin kini dibaca dari dokumen
+`users/{uid}`, bukan lagi email hard-code.
+
+| Yang berjalan | Ringkasan |
+|---|---|
+| Arsitektur | Cache lokal + listener `snapshots()` realtime + optimistic write — **15 halaman UI tidak diubah** |
+| Dependency injection | `lib/data/app_repositories.dart` → `firestore()` / `mock()` / `custom()`; `DataSync` menyegarkan semua Provider |
+| **Lapisan modul resmi** | `lib/services/layanan_firestore.dart` → `LayananToko` / `LayananFirestore` / `LayananMemori`; `StreamBuilder` + `.snapshots()` di Beranda, Daftar Produk, Riwayat Pesanan |
+| **Create & Read** | Form Profil Kulit → `skin_profiles/{uid}`; Checkout → `orders/{id}` |
+| **CRUD produk admin** | Pintasan langsung: Beranda → panel **Alat Administrasi** (**Tambah / Edit / Hapus Produk**), tombol AppBar **Kelola Produk**, menu sidebar/bottom nav, atau Akun → **Kelola Produk**. Lanjutan: Dashboard Admin → Kelola Produk → panel **Katalog Produk** (statistik + tombol **+ Tambah Produk Baru**), pencarian, filter kategori, urutan, Refresh, serta tombol **Edit**/**Hapus** per baris; semuanya menulis/delete dokumen `products` di Firestore, hanya admin yang diizinkan |
+| **Pelanggan — detail pesanan** | Riwayat → **Lihat Detail & Status** membuka `/riwayat/:id` dari `streamPesananSaya()`; status tracker 4 tahap tampil realtime dan pesanan orang lain tidak bisa dibuka lewat URL |
+| **Pelanggan — profil** | Akun → **Ubah Profil**: nama, telepon, alamat tersimpan di `users/{uid}` dan otomatis mengisi form checkout |
+| **Admin — konsol pesanan** | Dashboard → Kelola Pesanan: statistik, pencarian, filter status, Refresh, dan ubah status (Menunggu → Diproses → Dikirim → Selesai) |
+| **Gerbang admin** | Halaman `/admin/*` hanya untuk admin; pelanggan melihat "Akses Ditolak" meski mengetik URL langsung |
+| **Aturan bisnis** | `cekAturanPesanan()` menolak stok kurang & pesanan identik yang masih `Menunggu` sebelum dokumen ditulis |
+| Keamanan | [`firestore.rules`](firestore.rules): default-deny, wajib login, isolasi per `uid`, validasi bentuk dokumen, `role` hanya bisa diubah admin; pemilik hanya boleh mengubah nama/telepon/alamat sendiri |
+| Admin | `python scripts/promote_admin.py` menaikkan peran lewat kredensial pemilik project (klien tidak bisa mengangkat diri sendiri) |
+| Seed | Login admin pertama mengisi 10 produk contoh bila `products` kosong |
+| Mode simulasi | `--dart-define=PAKAI_MOCK=true` tetap tersedia untuk UTS |
+| **Tampilan** | Tema global diperbarui: AppBar melengkung, kartu gradien & bayangan, kartu produk berwarna per kategori, hero Beranda, header Akun, dashboard admin responsif, dan halaman Kelola Produk lengkap dengan pencarian/filter/CRUD |
+
+**Verifikasi**: `flutter analyze` 0 error/0 warning · `flutter test` **63/63** ·
+`flutter build web --release` berhasil · **uji Rules 15/15 SESUI** ·
+**uji integrasi Chrome 8/8 + 10/10 + 5/5 + 5/5 SESUI** (10 kasus resmi modul:
+Create `skin_profiles`/`orders`, Read realtime, penolakan duplikat, persistensi
+F5, isolasi pengguna; 5 kasus CRUD produk admin; 5 kasus fitur lengkap dua
+peran; 0 console error). Aplikasi sudah di-deploy ke Firebase Hosting.
+
+Dokumentasi lengkap: [pemetaan modul resmi](docs/minggu-10/modul-resmi.md),
+[README Minggu 10](docs/minggu-10/README.md),
+[setup Firestore](docs/minggu-10/setup-firestore.md),
+[struktur database](docs/minggu-10/struktur-database.md),
+[keputusan keamanan](docs/minggu-10/keputusan-keamanan.md),
+[perubahan kode](docs/minggu-10/perubahan-kode.md),
+[tabel uji 10 kasus](docs/minggu-10/tabel-uji.md),
+[refleksi](docs/minggu-10/refleksi.md),
+[daftar periksa](docs/minggu-10/daftar-periksa.md),
+[panduan hosting](docs/minggu-10/hosting.md),
+[bukti](docs/minggu-10/bukti/).
+
+> Yang masih manual: 2 screenshot **Firebase Console** (Data + Rules) karena
+> memerlukan login Google mahasiswa. `bukti/19-isi-collection.png` dirakit dari
+> Firestore REST API dan **bukan** screenshot Console.
 
 ## Screenshot
 
@@ -126,14 +200,22 @@ cd video && node scripts/uji-login-m9.js
 ```
 lib/
 ├── core/           # Theme, constants, utils (validators, validasi_auth)
-├── data/           # Models, repositories, mock data sources
-├── providers/      # State management (Provider) — auth_provider memakai Firebase Auth
+├── data/           # Models, repositories, data sources (mock + firestore), app_repositories.dart
+├── providers/      # State management (Provider) — disuntikkan dari AppRepositories
+├── services/       # layanan_firestore.dart (LayananToko / Firestore / Memori)
 ├── screens/        # UI (auth, customer, admin)
 │   └── auth/       # masuk_daftar_page.dart, cek_status_login.dart
-├── widgets/        # Reusable widgets
+├── widgets/        # Reusable widgets (termasuk stream_keadaan.dart)
 ├── router/         # GoRouter + go_router_refresh_stream.dart
 ├── firebase_options.dart  # DefaultFirebaseOptions.currentPlatform (web)
-└── main.dart       # await Firebase.initializeApp sebelum runApp
+└── main.dart              # Firebase.initializeApp + AppRepositories + LayananToko + MultiProvider
+
+(root project)
+├── firestore.rules        # Aturan keamanan Firestore
+├── firestore.indexes.json # Daftar index (kosong)
+├── firebase.json          # Konfigurasi FlutterFire + referensi rules
+├── scripts/               # promote_admin.py, uji_rules.py, verifikasi_data.py
+└── video/scripts/         # uji-firestore-m10.js, uji-modul-m10.js, buat-bukti-data.js
 ```
 
 ### Halaman yang Dibangun (15 halaman)
@@ -174,4 +256,4 @@ Semua form menggunakan:
 - [x] Fase 4 — Responsive web (bottom nav mobile ↔ sidebar web)
 - [x] Fase 5 — Form validasi & state sederhana (Minggu 7)
 - [x] Fase 6a — **Firebase Authentication** (Minggu 9): daftar/masuk/keluar, auth gate, sesi, pesan kesalahan
-- [ ] Fase 6b — **Cloud Firestore** (Minggu 10): 5 collection `users`, `products`, `skin_profiles`, `orders`, `carts` + Security Rules
+- [x] Fase 6b — **Cloud Firestore** (Minggu 10, branch `minggu-10-firestore`): 5 collection `users`, `products`, `skin_profiles`, `orders`, `carts` + Security Rules aman
