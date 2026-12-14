@@ -162,6 +162,9 @@ Map<String, dynamic> orderToFirestore(Order o, String uid) => <String, dynamic>{
       'alamat': o.alamat,
       'namaPenerima': o.namaPenerima,
       'telepon': o.telepon,
+      // Null sengaja ditulis agar field selalu ada dan Rules dapat
+      // memvalidasi perubahan catatan untuk update status berikutnya.
+      'catatanAdmin': o.catatanAdmin,
     };
 
 Order orderFromFirestore(String docId, Map<String, dynamic> d) {
@@ -191,6 +194,7 @@ Order orderFromFirestore(String docId, Map<String, dynamic> d) {
     alamat: _str(d['alamat']),
     namaPenerima: d['namaPenerima'] as String?,
     telepon: d['telepon'] as String?,
+    catatanAdmin: d['catatanAdmin'] as String?,
   );
 }
 

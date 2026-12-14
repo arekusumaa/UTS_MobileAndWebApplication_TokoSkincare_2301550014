@@ -78,13 +78,85 @@ class _KelolaPesananScreenState extends State<KelolaPesananScreen> {
     );
   }
 
-  void _ubahStatus(BuildContext context, Order order, OrderStatus status) {
+  /// Setiap keputusan wajib disertai catatan ≥5 karakter. Catatan itu
+  /// dikirim ke sisi pelanggan lewat field `catatanAdmin` pada `orders/{id}`
+  /// (padanan alur Setujui/Tolak + alasan pada modul Minggu 15).
+  Future<void> _ubahStatus(
+    BuildContext context,
+    Order order,
+    OrderStatus status,
+  ) async {
     if (order.status == status) return;
-    context.read<OrderProvider>().updateOrderStatus(order.id, status);
+    final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     final messenger = ScaffoldMessenger.of(context);
+
+    final disimpan = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Ubah status → ${status.label}'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Pesanan ${order.id}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: controller,
+                maxLines: 3,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  labelText: 'Catatan untuk pelanggan',
+                  hintText: 'Contoh: Pesanan disetujui, akan dikirim hari ini',
+                  border: OutlineInputBorder(),
+                ),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) {
+                  final teks = value?.trim() ?? '';
+                  if (teks.isEmpty) return 'Catatan wajib diisi';
+                  if (teks.length < 5) return 'Minimal 5 karakter';
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Simpan Keputusan'),
+          ),
+        ],
+      ),
+    );
+
+    if (disimpan != true || !context.mounted) {
+      controller.dispose();
+      return;
+    }
+    context.read<OrderProvider>().updateOrderStatus(
+          order.id,
+          status,
+          catatan: controller.text.trim(),
+        );
+    controller.dispose();
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
-      SnackBar(content: Text('${order.id} → ${status.label}')),
+      SnackBar(
+          content: Text('${order.id} → ${status.label} · catatan terkirim')),
     );
   }
 

@@ -1,0 +1,10 @@
+{
+  "tanggal": "2026-12-14T04:46:44.964Z",
+  "url": "https://toko-skincare-fec17.web.app/",
+  "catatan": "Firestore Web tidak selalu memancarkan snapshot.hasError saat jaringan terputus; ia dapat menyajikan data cache atau keadaan kosong. Tombol Coba Lagi dan ValueKey(_percobaan) diuji secara deterministik di test/widget_test.dart.",
+  "pesanGalatTampil": false,
+  "keadaanKosongTampil": true,
+  "tombolCobaLagiTampil": false,
+  "dataKembaliSetelahPulih": true,
+  "consoleError": 7
+}

@@ -218,6 +218,83 @@ void main() {
       await tester.pump();
 
       expect(find.text('Data belum bisa dimuat'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
+    });
+  });
+
+  /// Minggu 14 — TC-07: kondisi koneksi gagal lalu pulih harus bisa dipulihkan
+  /// pengguna tanpa reload halaman. `aturSimulasiGagal` menggantikan peran
+  /// Chrome DevTools Offline agar uji deterministik dijalan di CI.
+  group('Ketahanan offline & pemulihan (Minggu 14)', () {
+    Stream<List<String>> aliranProduk(LayananMemori l) =>
+        l.streamDaftarProduk().map((p) => p.map((e) => e.id).toList());
+
+    testWidgets('offline → tekan Coba Lagi → data tampil kembali',
+        (tester) async {
+      final layanan = LayananMemori(
+        simulasiError: true,
+        tunda: const Duration(milliseconds: 10),
+      );
+
+      await tester.pumpWidget(bungkus(
+        StreamKeadaan<List<String>>(
+          stream: aliranProduk(layanan),
+          streamFactory: () => aliranProduk(layanan),
+          isEmpty: (d) => d.isEmpty,
+          judulError: 'Koneksi terputus',
+          builder: (context, data) => Text('Jumlah: ${data.length}'),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 30));
+      await tester.pump();
+
+      expect(find.text('Koneksi terputus'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      // Jaringan pulih, lalu pengguna menekan tombol pemulihan.
+      layanan.aturSimulasiGagal(gagalMuat: false);
+      await tester.tap(find.text('Coba Lagi'));
+      await tester.pump(const Duration(milliseconds: 30));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Koneksi terputus'), findsNothing);
+      expect(find.textContaining('Jumlah:'), findsOneWidget);
+    });
+
+    testWidgets('data kosong menyediakan aksi Reset Filter', (tester) async {
+      var reset = 0;
+      await tester.pumpWidget(bungkus(
+        StreamKeadaan<List<String>>(
+          stream: Stream.value(const <String>[]),
+          isEmpty: (d) => d.isEmpty,
+          judulKosong: 'Tidak ada yang cocok',
+          labelAksiKosong: 'Reset Filter',
+          onAksiKosong: () => reset++,
+          builder: (context, data) => const SizedBox(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reset Filter'), findsOneWidget);
+      await tester.tap(find.text('Reset Filter'));
+      expect(reset, 1);
+    });
+
+    test('tulis gagal saat offline dilempar, lalu pulih setelah diatur',
+        () async {
+      final layanan = LayananMemori(simulasiGagalTulis: true);
+      final pesanan = contohOrder('OFFLINE-001');
+
+      expect(
+        () => layanan.tambahPesanan(pesanan),
+        throwsA(isA<StateError>()),
+      );
+
+      layanan.aturSimulasiGagal(gagalTulis: false);
+      await layanan.tambahPesanan(pesanan);
+      final hasil = await layanan.streamPesananSaya().first;
+      expect(hasil.map((o) => o.id), contains('OFFLINE-001'));
     });
   });
 }

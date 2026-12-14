@@ -199,6 +199,7 @@ class LayananMemori implements LayananToko {
     AppUser? profil,
     this.tunda = const Duration(milliseconds: 60),
     this.simulasiError = false,
+    this.simulasiGagalTulis = false,
   })  : _produk = produk ?? List<Product>.from(MockData.products),
         _pesanan = pesanan ?? <Order>[],
         _profil = profil;
@@ -212,7 +213,17 @@ class LayananMemori implements LayananToko {
   final Duration tunda;
 
   /// Bila true, stream melempar error supaya keadaan `hasError` bisa diuji.
-  final bool simulasiError;
+  /// Nilainya bisa diubah lewat [aturSimulasiGagal] untuk menguji pemulihan.
+  bool simulasiError;
+
+  /// Bila true, operasi tulis ([tambahPesanan] / [simpanProfil]) gagal.
+  bool simulasiGagalTulis;
+
+  /// Simulasi koneksi gagal lalu pulih, tanpa Firebase (deterministik).
+  void aturSimulasiGagal({bool? gagalMuat, bool? gagalTulis}) {
+    if (gagalMuat != null) simulasiError = gagalMuat;
+    if (gagalTulis != null) simulasiGagalTulis = gagalTulis;
+  }
 
   final StreamController<List<Order>> _perubahanPesanan =
       StreamController<List<Order>>.broadcast();
@@ -281,6 +292,9 @@ class LayananMemori implements LayananToko {
 
   @override
   Future<void> tambahPesanan(Order order) async {
+    if (simulasiGagalTulis) {
+      throw StateError('Gagal menyimpan pesanan (simulasi offline).');
+    }
     _pesanan.insert(0, order);
     if (!_perubahanPesanan.isClosed) {
       _perubahanPesanan.add(List.unmodifiable(_pesanan));
@@ -293,6 +307,9 @@ class LayananMemori implements LayananToko {
     required String telepon,
     required String alamat,
   }) async {
+    if (simulasiGagalTulis) {
+      throw StateError('Gagal menyimpan profil (simulasi offline).');
+    }
     final lama = _profil;
     if (lama == null) return;
     _profil = lama.copyWith(

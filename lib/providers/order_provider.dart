@@ -97,11 +97,21 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateOrderStatus(String orderId, OrderStatus status) {
-    _orderSource.updateStatus(orderId, status);
+  /// Mengubah status pesanan. [catatan] wajib diisi admin bila ada keputusan
+  /// yang perlu dibaca pelanggan (mis. alasan penolakan) dan ikut tersimpan
+  /// di dokumen `orders/{id}`.
+  void updateOrderStatus(
+    String orderId,
+    OrderStatus status, {
+    String? catatan,
+  }) {
+    _orderSource.updateStatus(orderId, status, catatan: catatan);
     _orders = _orderSource.getAllOrders();
     if (_lastOrder?.id == orderId) {
-      _lastOrder = _lastOrder!.copyWith(status: status);
+      _lastOrder = _lastOrder!.copyWith(
+        status: status,
+        catatanAdmin: catatan?.trim(),
+      );
     }
     notifyListeners();
   }

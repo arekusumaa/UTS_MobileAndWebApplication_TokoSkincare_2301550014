@@ -35,12 +35,13 @@ class DetailPesananScreen extends StatefulWidget {
 
 class _DetailPesananScreenState extends State<DetailPesananScreen> {
   Stream<List<Order>>? _streamPesanan;
+  LayananToko? _layanan;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _streamPesanan ??=
-        (widget.layanan ?? context.read<LayananToko>()).streamPesananSaya();
+    _layanan ??= widget.layanan ?? context.read<LayananToko>();
+    _streamPesanan ??= _layanan!.streamPesananSaya();
   }
 
   @override
@@ -56,6 +57,7 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
       ),
       body: StreamKeadaan<List<Order>>(
         stream: _streamPesanan ?? Stream.value(const <Order>[]),
+        streamFactory: () => _layanan!.streamPesananSaya(),
         // Daftar kosong sengaja diteruskan ke builder agar pesan yang tampil
         // spesifik untuk nomor pesanan yang diminta, bukan "belum ada pesanan".
         isEmpty: (_) => false,
@@ -120,6 +122,35 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
           const SizedBox(height: 18),
           StatusTracker(status: order.status),
           const SizedBox(height: 18),
+          // Catatan keputusan admin ("Setujui/Tolak + alasan") masuk ke sisi
+          // pelanggan lewat field orders/{id}.catatanAdmin.
+          if (order.catatanAdmin != null &&
+              order.catatanAdmin!.trim().isNotEmpty)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 18),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.warningLight,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.warning),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.notes_outlined,
+                          size: 18, color: AppColors.warning),
+                      SizedBox(width: 8),
+                      Text('Catatan dari Admin', style: AppTextStyles.subjudul),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(order.catatanAdmin!, style: AppTextStyles.keterangan),
+                ],
+              ),
+            ),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),

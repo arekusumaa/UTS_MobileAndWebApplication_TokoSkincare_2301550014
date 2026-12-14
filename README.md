@@ -40,6 +40,9 @@ SkinCare Store membantu pengguna menemukan produk skincare yang cocok untuk tipe
 - Proposal UTS: [`docs/uts/proposal-uts-skincare-store.docx`](docs/uts/proposal-uts-skincare-store.docx)
 - **Laporan Minggu 9 (Firebase Login)**: [`docs/minggu-09/README.md`](docs/minggu-09/README.md)
 - **Laporan Minggu 10 (Cloud Firestore & Security Rules)**: [`docs/minggu-10/README.md`](docs/minggu-10/README.md)
+- **Laporan Minggu 14 (Pengujian & Bug Log)**: [`docs/minggu-14/README.md`](docs/minggu-14/README.md)
+- **Laporan Minggu 15 (Multi-Role, Deploy & Dokumentasi)**: [`docs/minggu-15/README.md`](docs/minggu-15/README.md)
+- **Panduan penggunaan UAS**: [`docs/minggu-15/panduan-penggunaan.md`](docs/minggu-15/panduan-penggunaan.md)
 
 ## Video UTS
 
@@ -86,9 +89,9 @@ flutter run -d chrome --dart-define=PAKAI_MOCK=true
 > sebelum `runApp`. Konfigurasi ada di `lib/firebase_options.dart` dan hanya
 > diset untuk platform **web** (target praktikum = Chrome).
 >
-> **Branch:** pekerjaan Minggu 10 ada di `minggu-10-firestore`. Branch `main`
-> sengaja dibiarkan pada kondisi Minggu 9 agar penilaian UTS tidak tercampur.
-> Untuk UTS, data simulasi masih diperbolehkan oleh brief.
+> **Branch:** seluruh pekerjaan Minggu 10–15 sudah digabung ke `main`
+> (`95121be`); branch `minggu-10-firestore` tetap dipertahankan sebagai
+> branch referensi. Untuk UTS, data simulasi masih diperbolehkan oleh brief.
 
 Akun simulasi (tersimpan sungguhan di Firebase Authentication, **bukan** lagi
 data di memori; password ini sengaja bukan password asli):
@@ -162,8 +165,8 @@ Branch `minggu-10-firestore` mengganti `MockDataSource` dengan
 | Mode simulasi | `--dart-define=PAKAI_MOCK=true` tetap tersedia untuk UTS |
 | **Tampilan** | Tema global diperbarui: AppBar melengkung, kartu gradien & bayangan, kartu produk berwarna per kategori, hero Beranda, header Akun, dashboard admin responsif, dan halaman Kelola Produk lengkap dengan pencarian/filter/CRUD |
 
-**Verifikasi**: `flutter analyze` 0 error/0 warning · `flutter test` **63/63** ·
-`flutter build web --release` berhasil · **uji Rules 15/15 SESUI** ·
+**Verifikasi**: `flutter analyze` 0 error/0 warning · `flutter test` **70/70** ·
+`flutter build web --release` berhasil · **uji Rules 17/17 SESUI** ·
 **uji integrasi Chrome 8/8 + 10/10 + 5/5 + 5/5 SESUI** (10 kasus resmi modul:
 Create `skin_profiles`/`orders`, Read realtime, penolakan duplikat, persistensi
 F5, isolasi pengguna; 5 kasus CRUD produk admin; 5 kasus fitur lengkap dua
@@ -184,6 +187,37 @@ Dokumentasi lengkap: [pemetaan modul resmi](docs/minggu-10/modul-resmi.md),
 > Yang masih manual: 2 screenshot **Firebase Console** (Data + Rules) karena
 > memerlukan login Google mahasiswa. `bukti/19-isi-collection.png` dirakit dari
 > Firestore REST API dan **bukan** screenshot Console.
+
+## Minggu 14 & 15 — Siap UAS
+
+| Yang ditambahkan | Ringkasan |
+|---|---|
+| **Ketahanan offline (M14)** | `StreamKeadaan` menampilkan galat + tombol **Coba Lagi**; `ValueKey(_percobaan)` dan `streamFactory` membuka ulang langganan Firestore. Daftar Produk punya **Reset Filter**. `LayananMemori.aturSimulasiGagal()` mengunci regresi secara deterministik. |
+| **Bug Log & 4 kondisi uji (M14)** | 8 test case mencakup input benar, salah, data kosong, dan koneksi gagal; 6 bug P0/P1/P2 tercatat dan selesai. |
+| **RBAC tiga lapis (M15)** | UI (`AdminGuard`), layanan (`tentukanRole()`), dan `firestore.rules`. Klien tidak bisa mengangkat diri menjadi admin; promosi lewat Console atau `promote_admin.py`. |
+| **Keputusan admin beralasan (M15)** | Ubah status pesanan wajib catatan ≥5 karakter. Catatan tersimpan di `orders/{id}.catatanAdmin` dan tampil di detail pesanan pelanggan (padanan alur Setujui/Tolak + alasan). |
+| **KPI bisnis (M15)** | Fungsi murni `lib/core/utils/metrik_bisnis.dart`: total pesanan, perlu keputusan, tingkat selesai, pendapatan, stok menipis/habis. Dashboard Admin memakai data Firestore nyata. |
+| **Deploy (M15)** | `firebase.json` memuat SPA rewrite `** → /index.html`; web tayang di https://toko-skincare-fec17.web.app dengan Rules ter-deploy. |
+
+Dokumentasi: [Minggu 14](docs/minggu-14/README.md) ·
+[tabel 8 uji](docs/minggu-14/tabel-uji.md) ·
+[bug log](docs/minggu-14/bug-log.md) ·
+[Minggu 15](docs/minggu-15/README.md) ·
+[RBAC](docs/minggu-15/rbac.md) ·
+[KPI](docs/minggu-15/kpi.md) ·
+[deploy](docs/minggu-15/deploy.md) ·
+[daftar periksa UAS](docs/minggu-15/daftar-periksa.md).
+
+### Panduan singkat UAS
+
+- Pelanggan: `rina@mail.com` / `123456` — Beranda → Profil Kulit → Produk →
+  Keranjang → Checkout → Riwayat → **Lihat Detail & Status**.
+- Admin: `admin@skincare.id` / `123456` — Dashboard → Kelola Pesanan → ubah
+  status dengan catatan → pelanggan melihat catatan secara realtime.
+- Akun lain menjadi admin dengan mengubah `users/{uid}.role` di Firebase
+  Console atau `python scripts/promote_admin.py`.
+- Demo sebaiknya memakai jendela Incognito dan Ctrl+Shift+R bila tampilan lama
+  masih tersimpan.
 
 ## Screenshot
 
@@ -257,3 +291,5 @@ Semua form menggunakan:
 - [x] Fase 5 — Form validasi & state sederhana (Minggu 7)
 - [x] Fase 6a — **Firebase Authentication** (Minggu 9): daftar/masuk/keluar, auth gate, sesi, pesan kesalahan
 - [x] Fase 6b — **Cloud Firestore** (Minggu 10, branch `minggu-10-firestore`): 5 collection `users`, `products`, `skin_profiles`, `orders`, `carts` + Security Rules aman
+- [x] Fase 7 — **Pengujian & ketahanan** (Minggu 14): 8 test case / 4 kondisi, Bug Log, Coba Lagi + Reset Filter
+- [x] Fase 8 — **Multi-role, KPI & deploy publik** (Minggu 15): RBAC tiga lapis, keputusan bercatatan, dashboard KPI, Firebase Hosting

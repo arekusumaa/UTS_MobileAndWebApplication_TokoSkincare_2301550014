@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/metrik_bisnis.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/product_provider.dart';
-import '../../data/models/order.dart';
 import '../../widgets/common/admin_guard.dart';
 import '../../widgets/common/logout_button.dart';
 
@@ -21,12 +21,12 @@ class AdminDashboardScreen extends StatelessWidget {
     final productProvider = context.watch<ProductProvider>();
     final orderProvider = context.watch<OrderProvider>();
 
-    final totalProduk = productProvider.allProducts.length;
-    final totalStok =
-        productProvider.allProducts.fold(0, (sum, p) => sum + p.stok);
-    final pesananMenunggu = orderProvider.orders
-        .where((o) => o.status == OrderStatus.menunggu)
-        .length;
+    // Semua angka dihitung oleh fungsi murni yang sama, sehingga KPI di UI
+    // identik dengan yang diuji di test/metrik_bisnis_test.dart.
+    final m = hitungMetrikBisnis(
+      pesanan: orderProvider.orders,
+      produk: productProvider.allProducts,
+    );
     final stokMenipis = productProvider.getStokMenipis();
 
     return Scaffold(
@@ -39,7 +39,9 @@ class AdminDashboardScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Stats grid
+            // Statistik inventaris
+            Text('Ringkasan Toko', style: AppTextStyles.subjudul),
+            const SizedBox(height: 12),
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -50,27 +52,66 @@ class AdminDashboardScreen extends StatelessWidget {
               children: [
                 _buildStatCard(
                   title: 'Total Produk',
-                  value: '$totalProduk',
+                  value: '${m.totalProduk}',
                   icon: Icons.inventory_2_outlined,
                   color: AppColors.primary,
                 ),
                 _buildStatCard(
                   title: 'Total Stok',
-                  value: '$totalStok',
+                  value: '${m.totalStok}',
                   icon: Icons.warehouse_outlined,
                   color: Colors.blue,
                 ),
                 _buildStatCard(
-                  title: 'Pesanan Menunggu',
-                  value: '$pesananMenunggu',
+                  title: 'Stok Menipis',
+                  value: '${m.stokMenipis}',
+                  icon: Icons.warning_outlined,
+                  color: AppColors.warning,
+                ),
+                _buildStatCard(
+                  title: 'Stok Habis',
+                  value: '${m.stokHabis}',
+                  icon: Icons.block_outlined,
+                  color: AppColors.error,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // KPI bisnis (Minggu 15) — dihitung dari data Firestore nyata.
+            Text('Kinerja Penjualan', style: AppTextStyles.subjudul),
+            const SizedBox(height: 12),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: MediaQuery.of(context).size.width >= 1100 ? 4 : 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.5,
+              children: [
+                _buildStatCard(
+                  title: 'Total Pesanan',
+                  value: '${m.totalPesanan}',
+                  icon: Icons.receipt_long_outlined,
+                  color: AppColors.primary,
+                ),
+                _buildStatCard(
+                  title: 'Perlu Keputusan',
+                  value: '${m.menunggu}',
                   icon: Icons.pending_actions,
                   color: AppColors.warning,
                 ),
                 _buildStatCard(
-                  title: 'Stok Menipis',
-                  value: '${stokMenipis.length}',
-                  icon: Icons.warning_outlined,
-                  color: AppColors.error,
+                  title: 'Tingkat Selesai',
+                  value: m.tingkatPenyelesaianLabel,
+                  icon: Icons.task_alt_outlined,
+                  color: AppColors.success,
+                ),
+                _buildStatCard(
+                  title: 'Pendapatan Selesai',
+                  value: m.pendapatanFormatted,
+                  icon: Icons.payments_outlined,
+                  color: Colors.blue,
                 ),
               ],
             ),
@@ -192,7 +233,7 @@ class AdminDashboardScreen extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: 30,
+              fontSize: value.length > 10 ? 17 : (value.length > 6 ? 22 : 30),
               fontWeight: FontWeight.w700,
               color: color,
             ),

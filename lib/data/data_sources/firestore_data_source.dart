@@ -34,12 +34,13 @@ import 'mock_data.dart';
 /// ## Keamanan
 /// Role admin **hanya** dibaca dari dokumen `users/{uid}`. Tidak ada lagi
 /// pemetaan email hard-code seperti `kAdminEmail` pada Minggu 9.
-class FirestoreDataSource implements
-    ProductRepository,
-    OrderRepository,
-    SkinProfileRepository,
-    UserRepository,
-    CartRepository {
+class FirestoreDataSource
+    implements
+        ProductRepository,
+        OrderRepository,
+        SkinProfileRepository,
+        UserRepository,
+        CartRepository {
   FirestoreDataSource({
     FirebaseFirestore? db,
     FirebaseAuth? auth,
@@ -184,8 +185,7 @@ class FirestoreDataSource implements
         _productsSnapshotDiterima = true;
         _products
           ..clear()
-          ..addAll(qs.docs.map(
-              (d) => productFromFirestore(d.id, d.data())));
+          ..addAll(qs.docs.map((d) => productFromFirestore(d.id, d.data())));
         _cobaSeedOtomatis();
         _notify();
       },
@@ -208,20 +208,15 @@ class FirestoreDataSource implements
   }
 
   void _pasangKeranjangListener(String uid) {
-    _tambahSub(_db
-        .collection('carts')
-        .doc(uid)
-        .collection('items')
-        .snapshots()
-        .listen(
+    _tambahSub(
+        _db.collection('carts').doc(uid).collection('items').snapshots().listen(
       (qs) {
         _cartDocIds
           ..clear()
           ..addAll(qs.docs.map((d) => d.id));
         _cart
           ..clear()
-          ..addAll(qs.docs.map(
-              (d) => cartItemFromFirestore(d.id, d.data())));
+          ..addAll(qs.docs.map((d) => cartItemFromFirestore(d.id, d.data())));
         _notify();
       },
       onError: (Object e) => _setError('carts/$uid: $e'),
@@ -236,25 +231,26 @@ class FirestoreDataSource implements
     final uid = _uid;
     if (uid == null) return;
 
-    final Query<Map<String, dynamic>> query = _isAdmin
-        ? _ordersRef
-        : _ordersRef.where('uid', isEqualTo: uid);
+    final Query<Map<String, dynamic>> query =
+        _isAdmin ? _ordersRef : _ordersRef.where('uid', isEqualTo: uid);
 
-    _tambahSub(query.snapshots().listen(
-      (qs) {
-        _orders.clear();
-        _orderOwner.clear();
-        for (final d in qs.docs) {
-          final data = d.data();
-          _orders.add(orderFromFirestore(d.id, data));
-          _orderOwner[d.id] = data['uid']?.toString() ?? '';
-        }
-        // Urutkan di sisi klien agar tidak butuh composite index.
-        _orders.sort((a, b) => b.tanggal.compareTo(a.tanggal));
-        _notify();
-      },
-      onError: (Object e) => _setError('orders: $e'),
-    ), orders: true);
+    _tambahSub(
+        query.snapshots().listen(
+          (qs) {
+            _orders.clear();
+            _orderOwner.clear();
+            for (final d in qs.docs) {
+              final data = d.data();
+              _orders.add(orderFromFirestore(d.id, data));
+              _orderOwner[d.id] = data['uid']?.toString() ?? '';
+            }
+            // Urutkan di sisi klien agar tidak butuh composite index.
+            _orders.sort((a, b) => b.tanggal.compareTo(a.tanggal));
+            _notify();
+          },
+          onError: (Object e) => _setError('orders: $e'),
+        ),
+        orders: true);
   }
 
   final List<StreamSubscription<dynamic>> _orderSubs = [];
@@ -339,7 +335,9 @@ class FirestoreDataSource implements
   @override
   List<Product> filterByTipeKulit(String tipeKulit) {
     if (tipeKulit.isEmpty || tipeKulit == 'Semua') return List.from(_products);
-    return _products.where((p) => p.tipeKulitCocok.contains(tipeKulit)).toList();
+    return _products
+        .where((p) => p.tipeKulitCocok.contains(tipeKulit))
+        .toList();
   }
 
   @override
@@ -458,9 +456,8 @@ class FirestoreDataSource implements
   List<Order> getAllOrders() => List.from(_orders);
 
   @override
-  List<Order> getOrdersByUser(String userId) => _orders
-      .where((o) => _orderOwner[o.id] == userId)
-      .toList();
+  List<Order> getOrdersByUser(String userId) =>
+      _orders.where((o) => _orderOwner[o.id] == userId).toList();
 
   @override
   Order? getOrderById(String id) {
@@ -488,14 +485,20 @@ class FirestoreDataSource implements
   }
 
   @override
-  void updateStatus(String orderId, OrderStatus status) {
+  void updateStatus(String orderId, OrderStatus status, {String? catatan}) {
     if (_uid == null) return;
     final idx = _orders.indexWhere((o) => o.id == orderId);
-    if (idx >= 0) _orders[idx] = _orders[idx].copyWith(status: status);
+    if (idx >= 0) {
+      _orders[idx] = _orders[idx].copyWith(
+        status: status,
+        catatanAdmin: catatan?.trim(),
+      );
+    }
     _notify();
     _kirim(
       _ordersRef.doc(orderId).update(<String, dynamic>{
         'status': status.name,
+        'catatanAdmin': catatan?.trim(),
         'updatedAt': FieldValue.serverTimestamp(),
       }),
       'Ubah status pesanan',

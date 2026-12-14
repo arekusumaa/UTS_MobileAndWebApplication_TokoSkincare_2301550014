@@ -29,10 +29,13 @@ class MockOrderSource implements OrderRepository {
   }
 
   @override
-  void updateStatus(String orderId, OrderStatus status) {
+  void updateStatus(String orderId, OrderStatus status, {String? catatan}) {
     final idx = _orders.indexWhere((o) => o.id == orderId);
     if (idx >= 0) {
-      _orders[idx] = _orders[idx].copyWith(status: status);
+      _orders[idx] = _orders[idx].copyWith(
+        status: status,
+        catatanAdmin: catatan?.trim(),
+      );
     }
   }
 }

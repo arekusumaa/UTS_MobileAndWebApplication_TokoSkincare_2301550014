@@ -141,14 +141,18 @@ service cloud.firestore {
         && request.resource.data.alamat.size() > 0
         && request.resource.data.keys().hasOnly([
             'uid', 'id', 'items', 'total', 'status', 'tanggal',
-            'alamat', 'namaPenerima', 'telepon', 'createdAt'
+            'alamat', 'namaPenerima', 'telepon', 'catatanAdmin', 'createdAt'
           ]);
 
-      // Pelanggan TIDAK bisa mengubah status; hanya admin, dan hanya field
-      // status yang boleh berubah (uid/total/items terkunci).
+      // Pelanggan TIDAK bisa mengubah status; hanya admin. Status boleh
+      // disertai catatan keputusan untuk pelanggan (min. 5 karakter saat
+      // diisi UI); uid/total/items tetap terkunci.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['status', 'updatedAt']);
+            .hasOnly(['status', 'catatanAdmin', 'updatedAt'])
+        && (request.resource.data.catatanAdmin == null
+            || (request.resource.data.catatanAdmin is string
+                && request.resource.data.catatanAdmin.size() <= 500));
       allow delete: if isAdmin();
     }
 

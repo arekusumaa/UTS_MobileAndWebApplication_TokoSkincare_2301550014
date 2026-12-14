@@ -5,5 +5,5 @@ abstract class OrderRepository {
   List<Order> getOrdersByUser(String userId);
   Order? getOrderById(String id);
   void createOrder(Order order);
-  void updateStatus(String orderId, OrderStatus status);
+  void updateStatus(String orderId, OrderStatus status, {String? catatan});
 }

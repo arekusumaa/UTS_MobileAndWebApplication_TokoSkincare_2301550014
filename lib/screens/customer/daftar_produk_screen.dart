@@ -33,14 +33,24 @@ class DaftarProdukScreen extends StatefulWidget {
 class _DaftarProdukScreenState extends State<DaftarProdukScreen> {
   final _searchController = TextEditingController();
   Stream<List<Product>>? _streamProduk;
+  LayananToko? _layanan;
+  int _percobaan = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Stream dibuat sekali saja. Membuatnya di build() akan membuat
     // StreamBuilder berlangganan ulang setiap kali filter berubah.
-    _streamProduk ??=
-        (widget.layanan ?? context.read<LayananToko>()).streamDaftarProduk();
+    _layanan ??= widget.layanan ?? context.read<LayananToko>();
+    _streamProduk ??= _layanan!.streamDaftarProduk();
+  }
+
+  /// Minggu 14: buka ulang langganan Firestore saat koneksi pulih.
+  void _cobaLagi() {
+    setState(() {
+      _percobaan += 1;
+      _streamProduk = _layanan!.streamDaftarProduk();
+    });
   }
 
   @override
@@ -72,6 +82,7 @@ class _DaftarProdukScreenState extends State<DaftarProdukScreen> {
     final isWeb = width >= AppConstants.mobileBreakpoint;
 
     final content = StreamBuilder<List<Product>>(
+      key: ValueKey<int>(_percobaan),
       stream: _streamProduk,
       builder: (context, snapshot) {
         List<Product> products;
@@ -83,11 +94,13 @@ class _DaftarProdukScreenState extends State<DaftarProdukScreen> {
           keadaanKhusus = const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
           products = const <Product>[];
-          keadaanKhusus = const EmptyState(
+          keadaanKhusus = EmptyState(
             title: 'Data belum bisa dimuat',
             message:
                 'Periksa koneksi internet dan aturan keamanan Firestore, lalu coba lagi.',
             icon: Icons.cloud_off,
+            buttonText: 'Coba Lagi',
+            onButtonPressed: _cobaLagi,
           );
         } else {
           products = terapkanFilterProduk(
@@ -228,11 +241,16 @@ class _DaftarProdukScreenState extends State<DaftarProdukScreen> {
             if (keadaanKhusus != null)
               SliverFillRemaining(child: keadaanKhusus)
             else if (products.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 child: EmptyState(
                   title: 'Produk tidak ditemukan',
                   message: 'Coba ubah kata kunci atau filter pencarian Anda',
                   icon: Icons.search_off,
+                  buttonText: 'Reset Filter',
+                  onButtonPressed: () {
+                    _searchController.clear();
+                    productProvider.clearFilters();
+                  },
                 ),
               )
             else

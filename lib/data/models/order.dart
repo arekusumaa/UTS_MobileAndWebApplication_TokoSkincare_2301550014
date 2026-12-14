@@ -20,6 +20,10 @@ class Order {
   final String? namaPenerima;
   final String? telepon;
 
+  /// Catatan keputusan dari admin (mis. alasan penolakan/ditunda).
+  /// Dikirim ke pelanggan melalui halaman detail pesanan.
+  final String? catatanAdmin;
+
   const Order({
     required this.id,
     required this.items,
@@ -29,6 +33,7 @@ class Order {
     required this.alamat,
     this.namaPenerima,
     this.telepon,
+    this.catatanAdmin,
   });
 
   int get itemCount => items.fold(0, (sum, item) => sum + item.quantity);
@@ -52,6 +57,7 @@ class Order {
     String? alamat,
     String? namaPenerima,
     String? telepon,
+    String? catatanAdmin,
   }) {
     return Order(
       id: id ?? this.id,
@@ -62,6 +68,7 @@ class Order {
       alamat: alamat ?? this.alamat,
       namaPenerima: namaPenerima ?? this.namaPenerima,
       telepon: telepon ?? this.telepon,
+      catatanAdmin: catatanAdmin ?? this.catatanAdmin,
     );
   }
 
@@ -75,6 +82,7 @@ class Order {
       'alamat': alamat,
       'namaPenerima': namaPenerima,
       'telepon': telepon,
+      'catatanAdmin': catatanAdmin,
     };
   }
 }

@@ -31,13 +31,14 @@ class BerandaScreen extends StatefulWidget {
 class _BerandaScreenState extends State<BerandaScreen> {
   Stream<AppUser?>? _streamProfil;
   Stream<List<Product>>? _streamProduk;
+  LayananToko? _layanan;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final service = widget.layanan ?? context.read<LayananToko>();
-    _streamProfil ??= service.streamProfilSaya();
-    _streamProduk ??= service.streamDaftarProduk();
+    _layanan ??= widget.layanan ?? context.read<LayananToko>();
+    _streamProfil ??= _layanan!.streamProfilSaya();
+    _streamProduk ??= _layanan!.streamDaftarProduk();
   }
 
   @override
@@ -307,6 +308,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
           // StreamKeadaan; filter tipe kulit dihitung di sisi Dart.
           StreamKeadaan<List<Product>>(
             stream: _streamProduk ?? Stream.value(const <Product>[]),
+            streamFactory: () => _layanan!.streamDaftarProduk(),
             isEmpty: (daftar) => daftar.isEmpty,
             judulKosong: 'Belum ada produk',
             pesanKosong: 'Produk akan tampil setelah admin menambahkannya',

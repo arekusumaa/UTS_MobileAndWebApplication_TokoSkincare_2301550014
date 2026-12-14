@@ -25,7 +25,7 @@
       "no": 4,
       "kasus": "Pelanggan melihat detail pesanan",
       "diharapkan": "detail + status realtime",
-      "nyata": "detail ORD-20261117-08214 menampilkan status tracker",
+      "nyata": "detail ORD-20261130-85201 menampilkan status tracker",
       "status": "SESUI"
     },
     {

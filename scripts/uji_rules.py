@@ -260,6 +260,46 @@ def main() -> None:
     }}, token=user_token)
     catat(15, "Pelanggan mengubah email sendiri", "akses ditolak", s, b, 403)
 
+    # 16 — fixture pesanan milik pelanggan untuk uji catatan keputusan admin.
+    UJI_ORDER_CATATAN = "UJI-CATATAN-KEPUTUSAN"
+    item_uji = {"mapValue": {"fields": {
+        "productId": _s("P01"), "quantity": _i(1),
+    }}}
+    s, b = _http(f"{ROOT}/orders?documentId={UJI_ORDER_CATATAN}", "POST",
+                 {"fields": {
+                     "uid": _s(user_uid), "id": _s(UJI_ORDER_CATATAN),
+                     "items": {"arrayValue": {"values": [item_uji]}},
+                     "total": _i(55000), "status": _s("menunggu"),
+                     "tanggal": _s("2026-12-14T00:00:00Z"),
+                     "alamat": _s("Jl. Uji No. 1"),
+                     "namaPenerima": _s("Rina Pelanggan"),
+                     "telepon": _s("081234567890"),
+                     "catatanAdmin": {"nullValue": None},
+                 }}, token=user_token)
+    if s != 200:
+        catat(16, "Fixture order catatan dibuat", "HTTP 200", s, b, 200)
+    else:
+        # 16 — pelanggan dilarang menulis catatan/status keputusan.
+        url = (f"{ROOT}/orders/{UJI_ORDER_CATATAN}"
+               "?updateMask.fieldPaths=status&updateMask.fieldPaths=catatanAdmin")
+        s, b = _http(url, "PATCH", {"fields": {
+            "status": _s("selesai"),
+            "catatanAdmin": _s("Saya sendiri yang selesaikan"),
+        }}, token=user_token)
+        catat(16, "Pelanggan mengubah status & catatan admin", "akses ditolak",
+              s, b, 403)
+
+        # 17 — admin boleh menyimpan status + catatan keputusan.
+        s, b = _http(url, "PATCH", {"fields": {
+            "status": _s("dikirim"),
+            "catatanAdmin": _s("Pesanan disetujui dan dikirim hari ini"),
+        }}, token=admin_token)
+        catat(17, "Admin menyimpan status + catatan keputusan", "diizinkan",
+              s, b, 200)
+
+        # Bersihkan dokumen uji.
+        _http(f"{ROOT}/orders/{UJI_ORDER_CATATAN}", "DELETE", token=admin_token)
+
     # Kembalikan fixture agar data nyata tidak berubah setelah pengujian.
     _siapkan_profil(user_uid)
 

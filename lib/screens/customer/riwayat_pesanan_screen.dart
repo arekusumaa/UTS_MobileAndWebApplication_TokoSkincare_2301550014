@@ -28,14 +28,15 @@ class RiwayatPesananScreen extends StatefulWidget {
 
 class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
   Stream<List<Order>>? _streamPesanan;
+  LayananToko? _layanan;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Dibuat sekali: kalau dibuat di build(), StreamBuilder berlangganan
     // ulang setiap rebuild dan sempat menampilkan loading berkedip.
-    _streamPesanan ??=
-        (widget.layanan ?? context.read<LayananToko>()).streamPesananSaya();
+    _layanan ??= widget.layanan ?? context.read<LayananToko>();
+    _streamPesanan ??= _layanan!.streamPesananSaya();
   }
 
   Color _statusColor(OrderStatus status) {
@@ -57,6 +58,7 @@ class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
       appBar: AppBar(title: const Text('Riwayat Pesanan')),
       body: StreamKeadaan<List<Order>>(
         stream: _streamPesanan ?? Stream.value(const <Order>[]),
+        streamFactory: () => _layanan!.streamPesananSaya(),
         isEmpty: (daftar) => daftar.isEmpty,
         judulKosong: 'Belum ada pesanan',
         pesanKosong: 'Pesanan Anda akan muncul di sini setelah checkout',
