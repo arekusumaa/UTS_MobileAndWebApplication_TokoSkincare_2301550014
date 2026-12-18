@@ -184,9 +184,12 @@ Dokumentasi lengkap: [pemetaan modul resmi](docs/minggu-10/modul-resmi.md),
 [panduan hosting](docs/minggu-10/hosting.md),
 [bukti](docs/minggu-10/bukti/).
 
-> Yang masih manual: 2 screenshot **Firebase Console** (Data + Rules) karena
-> memerlukan login Google mahasiswa. `bukti/19-isi-collection.png` dirakit dari
-> Firestore REST API dan **bukan** screenshot Console.
+> Bukti **Firebase Console** sudah lengkap (18 Desember 2026):
+> [Authentication → Users](docs/minggu-09/bukti/11-firebase-console-users.png),
+> [Firestore Data](docs/minggu-10/bukti/20-firestore-console-data.png), dan
+> [Firestore Rules](docs/minggu-10/bukti/21-firestore-console-rules.png).
+> `bukti/19-isi-collection.png` dirakit dari Firestore REST API dan **bukan**
+> screenshot Console.
 
 ## Minggu 14 & 15 — Siap UAS
 

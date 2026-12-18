@@ -67,20 +67,20 @@
 
 ---
 
-## Yang masih perlu dilakukan manual (di luar kode)
+## Bukti Firebase Console (sudah lengkap 18 Desember 2026)
 
-- [ ] Ambil screenshot **Firebase Console → Firestore Data** yang memperlihatkan
-      5 collection → simpan ke
-      `docs/minggu-10/bukti/20-firestore-console-data.png`.
-- [ ] Ambil screenshot **Firebase Console → Firestore Rules** yang memperlihatkan
-      aturan ter-deploy → `docs/minggu-10/bukti/21-firestore-console-rules.png`.
+- [x] Screenshot **Firebase Console → Firestore Data** yang memperlihatkan
+      5 collection (`carts`, `orders`, `products`, `skin_profiles`, `users`):
+      [`bukti/20-firestore-console-data.png`](bukti/20-firestore-console-data.png).
+- [x] Screenshot **Firebase Console → Firestore Rules** yang memperlihatkan
+      aturan ter-deploy (`rules_version = '2'`):
+      [`bukti/21-firestore-console-rules.png`](bukti/21-firestore-console-rules.png).
 - [ ] Bila dosen meminta presentasi, siapkan narasi singkat dari
       [`refleksi.md`](refleksi.md) dan [`tabel-uji.md`](tabel-uji.md).
 
-> Kedua screenshot Console memerlukan sesi login Google mahasiswa, sehingga
-> tidak dapat diotomatisasi dari lingkungan ini. **Jangan** mengklaim
-> `19-isi-collection.png` sebagai screenshot Console: gambar itu dirakit dari
+> `19-isi-collection.png` **bukan** screenshot Console: gambar itu dirakit dari
 > respons Firestore REST API dan sudah memuat catatan tersebut di dalamnya.
+> Screenshot Console asli ada pada dua berkas di atas.
 
 ## Catatan untuk penguji
 

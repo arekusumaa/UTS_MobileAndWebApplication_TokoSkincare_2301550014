@@ -48,7 +48,7 @@ karena proposal UTS sudah menetapkannya sejak Minggu 8.
 | Satu `.where()` saja, sort/filter di Dart | ✅ | `terapkanFilterProduk()`, `List.sort()` — menghindari `failed-precondition / requires an index` |
 | Tabel uji ≥5 kasus (harapan vs hasil nyata) | ✅ | [Bagian 5 `tabel-uji.md`](tabel-uji.md) — **10 kasus**, semua SESUI |
 | Refleksi 3 pertanyaan modul | ✅ | [Bagian "Jawaban pertanyaan refleksi modul" `refleksi.md`](refleksi.md) |
-| Screenshot collection | ⚠️ | 16 screenshot aplikasi + 1 gambar isi collection dari REST API. **2 screenshot Console asli masih manual** (butuh login Google) |
+| Screenshot collection | ✅ | 16 screenshot aplikasi + screenshot Console asli Authentication/Data/Rules, termasuk [`20-…`](bukti/20-firestore-console-data.png) & [`21-…`](bukti/21-firestore-console-rules.png). `19-isi-collection.png` tetap diberi catatan sebagai hasil REST API |
 | ≥2 commit baru | ✅ | Lihat `git log` pada branch `minggu-10-firestore` |
 | Security Rules aman | ✅ | Modul memberi contoh `allow read, write: if request.auth != null`; project memakai aturan **lebih ketat** (default-deny + peran + kepemilikan), lihat [`keputusan-keamanan.md`](keputusan-keamanan.md) |
 
@@ -200,13 +200,13 @@ flutter analyze                                             # 0 error, 0 warning
 | [`hasil-uji-rules.json`](hasil-uji-rules.json) | 13 keputusan server terhadap Rules |
 | [`isi-firestore.json`](isi-firestore.json) | Rekaman isi database |
 
-### Yang masih manual
+### Bukti Firebase Console (sudah lengkap 18 Desember 2026)
 
-- [ ] Screenshot **Firebase Console → Firestore Data** →
-      `docs/minggu-10/bukti/20-firestore-console-data.png`
-- [ ] Screenshot **Firebase Console → Firestore Rules** →
-      `docs/minggu-10/bukti/21-firestore-console-rules.png`
+- [x] Screenshot **Firebase Console → Firestore Data** →
+      [`bukti/20-firestore-console-data.png`](bukti/20-firestore-console-data.png)
+- [x] Screenshot **Firebase Console → Firestore Rules** →
+      [`bukti/21-firestore-console-rules.png`](bukti/21-firestore-console-rules.png)
 
-Keduanya memerlukan sesi login Google mahasiswa. Gambar
-`19-isi-collection.png` **bukan** screenshot Console dan sudah diberi catatan
-kejujuran di dalamnya; jangan mengklaimnya sebagai screenshot Console.
+Gambar `19-isi-collection.png` **bukan** screenshot Console dan sudah diberi
+catatan kejujuran di dalamnya; screenshot Console asli ada pada dua berkas
+di atas.

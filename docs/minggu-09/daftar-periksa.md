@@ -55,23 +55,14 @@ Project Firebase `toko-skincare-fec17` · paket Spark · Chrome · Email/Passwor
 
 ### Screenshot Firebase Console
 
-Satu-satunya butir yang belum bisa saya selesaikan otomatis: mengambil screenshot halaman **Authentication → Users** memerlukan login akun Google Anda di browser, sehingga tidak boleh dan tidak dapat saya lakukan tanpa kredensial Anda.
+✅ **Sudah lengkap (18 Desember 2026).** Screenshot asli halaman
+**Authentication → Users** tersimpan di
+[`bukti/11-firebase-console-users.png`](bukti/11-firebase-console-users.png)
+dan menampilkan `rina@mail.com` serta `admin@skincare.id` di project
+`toko-skincare-fec17`.
 
-Cara mengambilnya (kurang dari 1 menit):
-
-1. Buka https://console.firebase.google.com/project/toko-skincare-fec17/authentication/users
-2. Login dengan akun Google pemilik project.
-3. Pastikan daftar memuat `rina@mail.com` dan `admin@skincare.id`.
-4. Screenshot, simpan sebagai:
-   ```
-   docs/minggu-09/bukti/11-firebase-console-users.png
-   ```
-5. Commit & push:
-   ```bash
-   git add docs/minggu-09/bukti/11-firebase-console-users.png
-   git commit -m "Tambah screenshot daftar pengguna Firebase Console"
-   git push
-   ```
+Rute untuk mengambil ulang bila diperlukan:
+https://console.firebase.google.com/project/toko-skincare-fec17/authentication/users
 
 Bukti pengganti yang **sudah ada** di repo: [09-form-daftar.png](bukti/09-form-daftar.png) dan [10-pendaftaran-admin.png](bukti/10-pendaftaran-admin.png) menunjukkan pendaftaran sungguhan, serta [tabel-uji-login.md](tabel-uji-login.md) kasus 5 membuktikan Firebase menolak email yang sudah terdaftar — artinya akun tersebut benar-benar tersimpan di Authentication.
 
